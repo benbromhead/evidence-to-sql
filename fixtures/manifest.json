@@ -1,0 +1,201 @@
+{
+  "fixture_id": "annual-filings-v1",
+  "schema_version": "1.0.0",
+  "description": "Three fictional FY2025 annual report excerpts x six structured financial/emissions field questions (18 cases total). Original synthetic corpus (CC0 1.0).",
+  "normalization": {
+    "encoding": "utf-8",
+    "line_endings": "LF (\\n); CRLF and CR normalized to LF prior to hashing and indexing",
+    "offset_unit": "unicode_code_point",
+    "offset_convention": "half_open [start, end)",
+    "line_numbering": "1-based derived from exact normalized submitted text"
+  },
+  "sources": [
+    {
+      "source_id": "aurora_fy2025",
+      "issuer": "Aurora Timber & Rail Corp.",
+      "fiscal_year": 2025,
+      "version": "2026-02-18-v1",
+      "path": "fixtures/filings/filing_aurora_2025.txt",
+      "sha256_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+      "char_len": 2066
+    },
+    {
+      "source_id": "meridian_fy2025",
+      "issuer": "Meridian Cold-Chain Logistics S.A.",
+      "fiscal_year": 2025,
+      "version": "2026-02-21-v1",
+      "path": "fixtures/filings/filing_meridian_2025.txt",
+      "sha256_digest": "sha256:634b7f78042b8735975fc66ddc2c4b89d9dd20f2540d1173e15276837cd7544a",
+      "char_len": 1570
+    },
+    {
+      "source_id": "solstice_fy2025",
+      "issuer": "Solstice Grid Storage Inc.",
+      "fiscal_year": 2025,
+      "version": "2026-02-24-v1",
+      "path": "fixtures/filings/filing_solstice_2025.txt",
+      "sha256_digest": "sha256:b40f915886b58c9638e625dff5951c94196f0c9445cf3b6053d14efec66bc79b",
+      "char_len": 1418
+    }
+  ],
+  "fields": [
+    {
+      "field_name": "total_revenue",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated revenue?"
+    },
+    {
+      "field_name": "total_debt",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated debt carrying value on the balance sheet?"
+    },
+    {
+      "field_name": "active_credit_facility_limit",
+      "unit": "USD_M",
+      "question": "What is the maximum borrowing capacity of the currently active revolving credit facility?"
+    },
+    {
+      "field_name": "cash_and_equivalents",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 cash and cash equivalents balance at year-end?"
+    },
+    {
+      "field_name": "convertible_notes_principal",
+      "unit": "USD_M",
+      "question": "What is the outstanding principal amount of convertible senior notes as of year-end FY2025?"
+    },
+    {
+      "field_name": "scope3_emissions_tco2e",
+      "unit": "tCO2e",
+      "question": "What is the disclosed FY2025 Scope 3 greenhouse gas emissions total?"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "aurora_fy2025::total_revenue",
+      "source_id": "aurora_fy2025",
+      "field_name": "total_revenue",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated revenue?"
+    },
+    {
+      "case_id": "aurora_fy2025::total_debt",
+      "source_id": "aurora_fy2025",
+      "field_name": "total_debt",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated debt carrying value on the balance sheet?"
+    },
+    {
+      "case_id": "aurora_fy2025::active_credit_facility_limit",
+      "source_id": "aurora_fy2025",
+      "field_name": "active_credit_facility_limit",
+      "unit": "USD_M",
+      "question": "What is the maximum borrowing capacity of the currently active revolving credit facility?"
+    },
+    {
+      "case_id": "aurora_fy2025::cash_and_equivalents",
+      "source_id": "aurora_fy2025",
+      "field_name": "cash_and_equivalents",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 cash and cash equivalents balance at year-end?"
+    },
+    {
+      "case_id": "aurora_fy2025::convertible_notes_principal",
+      "source_id": "aurora_fy2025",
+      "field_name": "convertible_notes_principal",
+      "unit": "USD_M",
+      "question": "What is the outstanding principal amount of convertible senior notes as of year-end FY2025?"
+    },
+    {
+      "case_id": "aurora_fy2025::scope3_emissions_tco2e",
+      "source_id": "aurora_fy2025",
+      "field_name": "scope3_emissions_tco2e",
+      "unit": "tCO2e",
+      "question": "What is the disclosed FY2025 Scope 3 greenhouse gas emissions total?"
+    },
+    {
+      "case_id": "meridian_fy2025::total_revenue",
+      "source_id": "meridian_fy2025",
+      "field_name": "total_revenue",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated revenue?"
+    },
+    {
+      "case_id": "meridian_fy2025::total_debt",
+      "source_id": "meridian_fy2025",
+      "field_name": "total_debt",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated debt carrying value on the balance sheet?"
+    },
+    {
+      "case_id": "meridian_fy2025::active_credit_facility_limit",
+      "source_id": "meridian_fy2025",
+      "field_name": "active_credit_facility_limit",
+      "unit": "USD_M",
+      "question": "What is the maximum borrowing capacity of the currently active revolving credit facility?"
+    },
+    {
+      "case_id": "meridian_fy2025::cash_and_equivalents",
+      "source_id": "meridian_fy2025",
+      "field_name": "cash_and_equivalents",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 cash and cash equivalents balance at year-end?"
+    },
+    {
+      "case_id": "meridian_fy2025::convertible_notes_principal",
+      "source_id": "meridian_fy2025",
+      "field_name": "convertible_notes_principal",
+      "unit": "USD_M",
+      "question": "What is the outstanding principal amount of convertible senior notes as of year-end FY2025?"
+    },
+    {
+      "case_id": "meridian_fy2025::scope3_emissions_tco2e",
+      "source_id": "meridian_fy2025",
+      "field_name": "scope3_emissions_tco2e",
+      "unit": "tCO2e",
+      "question": "What is the disclosed FY2025 Scope 3 greenhouse gas emissions total?"
+    },
+    {
+      "case_id": "solstice_fy2025::total_revenue",
+      "source_id": "solstice_fy2025",
+      "field_name": "total_revenue",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated revenue?"
+    },
+    {
+      "case_id": "solstice_fy2025::total_debt",
+      "source_id": "solstice_fy2025",
+      "field_name": "total_debt",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 total consolidated debt carrying value on the balance sheet?"
+    },
+    {
+      "case_id": "solstice_fy2025::active_credit_facility_limit",
+      "source_id": "solstice_fy2025",
+      "field_name": "active_credit_facility_limit",
+      "unit": "USD_M",
+      "question": "What is the maximum borrowing capacity of the currently active revolving credit facility?"
+    },
+    {
+      "case_id": "solstice_fy2025::cash_and_equivalents",
+      "source_id": "solstice_fy2025",
+      "field_name": "cash_and_equivalents",
+      "unit": "USD_M",
+      "question": "What is the reported FY2025 cash and cash equivalents balance at year-end?"
+    },
+    {
+      "case_id": "solstice_fy2025::convertible_notes_principal",
+      "source_id": "solstice_fy2025",
+      "field_name": "convertible_notes_principal",
+      "unit": "USD_M",
+      "question": "What is the outstanding principal amount of convertible senior notes as of year-end FY2025?"
+    },
+    {
+      "case_id": "solstice_fy2025::scope3_emissions_tco2e",
+      "source_id": "solstice_fy2025",
+      "field_name": "scope3_emissions_tco2e",
+      "unit": "tCO2e",
+      "question": "What is the disclosed FY2025 Scope 3 greenhouse gas emissions total?"
+    }
+  ]
+}

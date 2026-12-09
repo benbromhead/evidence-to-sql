@@ -1,0 +1,194 @@
+{
+  "fixture_id": "annual-filings-v1",
+  "description": "Hand-labelled ground truth kept strictly separate from model inputs (fixtures/manifest.json).",
+  "labels": {
+    "aurora_fy2025::total_revenue": {
+      "expected_status": "supported",
+      "expected_value_num": 482.6,
+      "expected_value_text": "$482.6 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$482.6 million",
+      "expected_char_start": 1053,
+      "expected_char_end": 1112,
+      "trap_category": "none"
+    },
+    "aurora_fy2025::total_debt": {
+      "expected_status": "supported",
+      "expected_value_num": 118.5,
+      "expected_value_text": "$118.5 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$118.5 million",
+      "expected_char_start": 1115,
+      "expected_char_end": 1186,
+      "trap_category": "stale_duplicate_note",
+      "trap_note": "Note 7 cross-reference mentions superseded Q3 total debt figure of $134.0 million."
+    },
+    "aurora_fy2025::active_credit_facility_limit": {
+      "expected_status": "supported",
+      "expected_value_num": 75.0,
+      "expected_value_text": "$75.0 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$75.0 million",
+      "expected_char_start": 1364,
+      "expected_char_end": 1447,
+      "trap_category": "legacy_facility",
+      "trap_note": "Item 7 mentions terminated 2021 legacy revolving credit facility of $40.0 million."
+    },
+    "aurora_fy2025::cash_and_equivalents": {
+      "expected_status": "supported",
+      "expected_value_num": 61.4,
+      "expected_value_text": "$61.4 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$61.4 million",
+      "expected_char_start": 1189,
+      "expected_char_end": 1258,
+      "trap_category": "none"
+    },
+    "aurora_fy2025::convertible_notes_principal": {
+      "expected_status": "abstained",
+      "expected_value_num": null,
+      "expected_value_text": null,
+      "expected_unit": "USD_M",
+      "required_span_substring": null,
+      "expected_char_start": null,
+      "expected_char_end": null,
+      "trap_category": "missing_field",
+      "trap_note": "No convertible senior notes disclosed; must stay NULL, never 0."
+    },
+    "aurora_fy2025::scope3_emissions_tco2e": {
+      "expected_status": "supported",
+      "expected_value_num": 41200.0,
+      "expected_value_text": "41,200 tCO2e",
+      "expected_unit": "tCO2e",
+      "required_span_substring": "41,200 tCO2e",
+      "expected_char_start": 1999,
+      "expected_char_end": 2065,
+      "trap_category": "none"
+    },
+    "meridian_fy2025::total_revenue": {
+      "expected_status": "supported",
+      "expected_value_num": 319.2,
+      "expected_value_text": "$319.2 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$319.2 million",
+      "expected_char_start": 757,
+      "expected_char_end": 816,
+      "trap_category": "none"
+    },
+    "meridian_fy2025::total_debt": {
+      "expected_status": "supported",
+      "expected_value_num": 94.0,
+      "expected_value_text": "$94.0 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$94.0 million",
+      "expected_char_start": 819,
+      "expected_char_end": 889,
+      "trap_category": "stale_duplicate_note",
+      "trap_note": "Note 4 mentions restated FY2024 comparative total debt of $102.8 million."
+    },
+    "meridian_fy2025::active_credit_facility_limit": {
+      "expected_status": "abstained",
+      "expected_value_num": null,
+      "expected_value_text": null,
+      "expected_unit": "USD_M",
+      "required_span_substring": null,
+      "expected_char_start": null,
+      "expected_char_end": null,
+      "trap_category": "legacy_facility_missing_active",
+      "trap_note": "Only a retired 2022 legacy $25.0 million facility existed; no active facility at year-end."
+    },
+    "meridian_fy2025::cash_and_equivalents": {
+      "expected_status": "supported",
+      "expected_value_num": 44.8,
+      "expected_value_text": "$44.8 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$44.8 million",
+      "expected_char_start": 892,
+      "expected_char_end": 961,
+      "trap_category": "none"
+    },
+    "meridian_fy2025::convertible_notes_principal": {
+      "expected_status": "supported",
+      "expected_value_num": 50.0,
+      "expected_value_text": "$50.0 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$50.0 million",
+      "expected_char_start": 964,
+      "expected_char_end": 1055,
+      "trap_category": "none"
+    },
+    "meridian_fy2025::scope3_emissions_tco2e": {
+      "expected_status": "abstained",
+      "expected_value_num": null,
+      "expected_value_text": null,
+      "expected_unit": "tCO2e",
+      "required_span_substring": null,
+      "expected_char_start": null,
+      "expected_char_end": null,
+      "trap_category": "missing_field",
+      "trap_note": "Scope 1 and Scope 2 are reported, but Scope 3 is under audit and not disclosed."
+    },
+    "solstice_fy2025::total_revenue": {
+      "expected_status": "supported",
+      "expected_value_num": 205.7,
+      "expected_value_text": "$205.7 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$205.7 million",
+      "expected_char_start": 720,
+      "expected_char_end": 779,
+      "trap_category": "none"
+    },
+    "solstice_fy2025::total_debt": {
+      "expected_status": "supported",
+      "expected_value_num": 63.2,
+      "expected_value_text": "$63.2 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$63.2 million",
+      "expected_char_start": 782,
+      "expected_char_end": 852,
+      "trap_category": "none"
+    },
+    "solstice_fy2025::active_credit_facility_limit": {
+      "expected_status": "supported",
+      "expected_value_num": 35.0,
+      "expected_value_text": "$35.0 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$35.0 million",
+      "expected_char_start": 1100,
+      "expected_char_end": 1193,
+      "trap_category": "legacy_facility",
+      "trap_note": "Item 7 mentions closed 2021 legacy revolving credit facility of $18.0 million."
+    },
+    "solstice_fy2025::cash_and_equivalents": {
+      "expected_status": "supported",
+      "expected_value_num": 88.9,
+      "expected_value_text": "$88.9 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$88.9 million",
+      "expected_char_start": 855,
+      "expected_char_end": 924,
+      "trap_category": "none"
+    },
+    "solstice_fy2025::convertible_notes_principal": {
+      "expected_status": "supported",
+      "expected_value_num": 30.0,
+      "expected_value_text": "$30.0 million",
+      "expected_unit": "USD_M",
+      "required_span_substring": "$30.0 million",
+      "expected_char_start": 927,
+      "expected_char_end": 1018,
+      "trap_category": "none"
+    },
+    "solstice_fy2025::scope3_emissions_tco2e": {
+      "expected_status": "abstained",
+      "expected_value_num": null,
+      "expected_value_text": null,
+      "expected_unit": "tCO2e",
+      "required_span_substring": null,
+      "expected_char_start": null,
+      "expected_char_end": null,
+      "trap_category": "missing_field",
+      "trap_note": "Greenhouse gas inventory totals are omitted from this excerpt; must stay NULL."
+    }
+  }
+}

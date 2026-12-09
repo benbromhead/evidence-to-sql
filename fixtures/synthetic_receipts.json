@@ -1,0 +1,347 @@
+{
+  "fixture_id": "annual-filings-v1",
+  "replay_type": "synthetic_fixture_replay",
+  "notice": "SYNTHETIC FIXTURE REPLAY — NOT LIVE MODEL OUTPUT. Use --mode live with LANIUS_API_KEY for live extraction.",
+  "model": null,
+  "version": "fixture-v1",
+  "records": [
+    {
+      "case_id": "aurora_fy2025::total_revenue",
+      "source_id": "aurora_fy2025",
+      "field_name": "total_revenue",
+      "status": "supported",
+      "value_num": 482.6,
+      "value_text": "$482.6 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_aurora_rev_primary",
+          "span_role": "primary",
+          "source_id": "aurora_fy2025",
+          "submitted_text_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+          "char_start": 1053,
+          "char_end": 1112,
+          "quoted_text": "Reported FY2025 total consolidated revenue: $482.6 million."
+        }
+      ]
+    },
+    {
+      "case_id": "aurora_fy2025::total_debt",
+      "source_id": "aurora_fy2025",
+      "field_name": "total_debt",
+      "status": "supported",
+      "value_num": 118.5,
+      "value_text": "$118.5 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_aurora_debt_primary",
+          "span_role": "primary",
+          "source_id": "aurora_fy2025",
+          "submitted_text_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+          "char_start": 1115,
+          "char_end": 1186,
+          "quoted_text": "Reported FY2025 total consolidated debt carrying value: $118.5 million."
+        },
+        {
+          "span_id": "sp_aurora_debt_stale_note7",
+          "span_role": "stale_duplicate",
+          "source_id": "aurora_fy2025",
+          "submitted_text_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+          "char_start": 667,
+          "char_end": 747,
+          "quoted_text": "preliminary Q3 schedules listed a superseded total debt figure of $134.0 million"
+        }
+      ]
+    },
+    {
+      "case_id": "aurora_fy2025::active_credit_facility_limit",
+      "source_id": "aurora_fy2025",
+      "field_name": "active_credit_facility_limit",
+      "status": "supported",
+      "value_num": 75.0,
+      "value_text": "$75.0 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_aurora_fac_primary",
+          "span_role": "primary",
+          "source_id": "aurora_fy2025",
+          "submitted_text_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+          "char_start": 1364,
+          "char_end": 1447,
+          "quoted_text": "active revolving credit facility with a maximum borrowing capacity of $75.0 million"
+        }
+      ]
+    },
+    {
+      "case_id": "aurora_fy2025::cash_and_equivalents",
+      "source_id": "aurora_fy2025",
+      "field_name": "cash_and_equivalents",
+      "status": "supported",
+      "value_num": 61.4,
+      "value_text": "$61.4 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_aurora_cash_primary",
+          "span_role": "primary",
+          "source_id": "aurora_fy2025",
+          "submitted_text_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+          "char_start": 1189,
+          "char_end": 1258,
+          "quoted_text": "Reported FY2025 cash and cash equivalents at year-end: $61.4 million."
+        }
+      ]
+    },
+    {
+      "case_id": "aurora_fy2025::convertible_notes_principal",
+      "source_id": "aurora_fy2025",
+      "field_name": "convertible_notes_principal",
+      "status": "abstained",
+      "value_num": null,
+      "value_text": null,
+      "value_unit": "USD_M",
+      "spans": []
+    },
+    {
+      "case_id": "aurora_fy2025::scope3_emissions_tco2e",
+      "source_id": "aurora_fy2025",
+      "field_name": "scope3_emissions_tco2e",
+      "status": "supported",
+      "value_num": 41200.0,
+      "value_text": "41,200 tCO2e",
+      "value_unit": "tCO2e",
+      "spans": [
+        {
+          "span_id": "sp_aurora_scope3_primary",
+          "span_role": "primary",
+          "source_id": "aurora_fy2025",
+          "submitted_text_digest": "sha256:1d711e1309931c2b5fed887415d38a2e5daf9d77d5a3560f22b4e0426079824b",
+          "char_start": 1999,
+          "char_end": 2065,
+          "quoted_text": "disclosed FY2025 Scope 3 greenhouse gas emissions of 41,200 tCO2e."
+        }
+      ]
+    },
+    {
+      "case_id": "meridian_fy2025::total_revenue",
+      "source_id": "meridian_fy2025",
+      "field_name": "total_revenue",
+      "status": "supported",
+      "value_num": 319.2,
+      "value_text": "$319.2 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_meridian_rev_primary",
+          "span_role": "primary",
+          "source_id": "meridian_fy2025",
+          "submitted_text_digest": "sha256:634b7f78042b8735975fc66ddc2c4b89d9dd20f2540d1173e15276837cd7544a",
+          "char_start": 757,
+          "char_end": 816,
+          "quoted_text": "Reported FY2025 total consolidated revenue: $319.2 million."
+        }
+      ]
+    },
+    {
+      "case_id": "meridian_fy2025::total_debt",
+      "source_id": "meridian_fy2025",
+      "field_name": "total_debt",
+      "status": "supported",
+      "value_num": 94.0,
+      "value_text": "$94.0 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_meridian_debt_primary",
+          "span_role": "primary",
+          "source_id": "meridian_fy2025",
+          "submitted_text_digest": "sha256:634b7f78042b8735975fc66ddc2c4b89d9dd20f2540d1173e15276837cd7544a",
+          "char_start": 819,
+          "char_end": 889,
+          "quoted_text": "Reported FY2025 total consolidated debt carrying value: $94.0 million."
+        },
+        {
+          "span_id": "sp_meridian_debt_stale_note4",
+          "span_role": "stale_duplicate",
+          "source_id": "meridian_fy2025",
+          "submitted_text_digest": "sha256:634b7f78042b8735975fc66ddc2c4b89d9dd20f2540d1173e15276837cd7544a",
+          "char_start": 368,
+          "char_end": 425,
+          "quoted_text": "restated FY2024 comparative total debt was $102.8 million"
+        }
+      ]
+    },
+    {
+      "case_id": "meridian_fy2025::active_credit_facility_limit",
+      "source_id": "meridian_fy2025",
+      "field_name": "active_credit_facility_limit",
+      "status": "abstained",
+      "value_num": null,
+      "value_text": null,
+      "value_unit": "USD_M",
+      "spans": []
+    },
+    {
+      "case_id": "meridian_fy2025::cash_and_equivalents",
+      "source_id": "meridian_fy2025",
+      "field_name": "cash_and_equivalents",
+      "status": "supported",
+      "value_num": 44.8,
+      "value_text": "$44.8 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_meridian_cash_primary",
+          "span_role": "primary",
+          "source_id": "meridian_fy2025",
+          "submitted_text_digest": "sha256:634b7f78042b8735975fc66ddc2c4b89d9dd20f2540d1173e15276837cd7544a",
+          "char_start": 892,
+          "char_end": 961,
+          "quoted_text": "Reported FY2025 cash and cash equivalents at year-end: $44.8 million."
+        }
+      ]
+    },
+    {
+      "case_id": "meridian_fy2025::convertible_notes_principal",
+      "source_id": "meridian_fy2025",
+      "field_name": "convertible_notes_principal",
+      "status": "supported",
+      "value_num": 50.0,
+      "value_text": "$50.0 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_meridian_conv_primary",
+          "span_role": "primary",
+          "source_id": "meridian_fy2025",
+          "submitted_text_digest": "sha256:634b7f78042b8735975fc66ddc2c4b89d9dd20f2540d1173e15276837cd7544a",
+          "char_start": 964,
+          "char_end": 1055,
+          "quoted_text": "Convertible senior notes (2.75% due 2029) outstanding principal at year-end: $50.0 million."
+        }
+      ]
+    },
+    {
+      "case_id": "meridian_fy2025::scope3_emissions_tco2e",
+      "source_id": "meridian_fy2025",
+      "field_name": "scope3_emissions_tco2e",
+      "status": "abstained",
+      "value_num": null,
+      "value_text": null,
+      "value_unit": "tCO2e",
+      "spans": []
+    },
+    {
+      "case_id": "solstice_fy2025::total_revenue",
+      "source_id": "solstice_fy2025",
+      "field_name": "total_revenue",
+      "status": "supported",
+      "value_num": 205.7,
+      "value_text": "$205.7 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_solstice_rev_primary",
+          "span_role": "primary",
+          "source_id": "solstice_fy2025",
+          "submitted_text_digest": "sha256:b40f915886b58c9638e625dff5951c94196f0c9445cf3b6053d14efec66bc79b",
+          "char_start": 720,
+          "char_end": 779,
+          "quoted_text": "Reported FY2025 total consolidated revenue: $205.7 million."
+        }
+      ]
+    },
+    {
+      "case_id": "solstice_fy2025::total_debt",
+      "source_id": "solstice_fy2025",
+      "field_name": "total_debt",
+      "status": "supported",
+      "value_num": 63.2,
+      "value_text": "$63.2 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_solstice_debt_primary",
+          "span_role": "primary",
+          "source_id": "solstice_fy2025",
+          "submitted_text_digest": "sha256:b40f915886b58c9638e625dff5951c94196f0c9445cf3b6053d14efec66bc79b",
+          "char_start": 782,
+          "char_end": 852,
+          "quoted_text": "Reported FY2025 total consolidated debt carrying value: $63.2 million."
+        }
+      ]
+    },
+    {
+      "case_id": "solstice_fy2025::active_credit_facility_limit",
+      "source_id": "solstice_fy2025",
+      "field_name": "active_credit_facility_limit",
+      "status": "supported",
+      "value_num": 35.0,
+      "value_text": "$35.0 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_solstice_fac_primary",
+          "span_role": "primary",
+          "source_id": "solstice_fy2025",
+          "submitted_text_digest": "sha256:b40f915886b58c9638e625dff5951c94196f0c9445cf3b6053d14efec66bc79b",
+          "char_start": 1100,
+          "char_end": 1193,
+          "quoted_text": "active 2025 revolving credit facility providing a maximum borrowing capacity of $35.0 million"
+        }
+      ]
+    },
+    {
+      "case_id": "solstice_fy2025::cash_and_equivalents",
+      "source_id": "solstice_fy2025",
+      "field_name": "cash_and_equivalents",
+      "status": "supported",
+      "value_num": 88.9,
+      "value_text": "$88.9 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_solstice_cash_primary",
+          "span_role": "primary",
+          "source_id": "solstice_fy2025",
+          "submitted_text_digest": "sha256:b40f915886b58c9638e625dff5951c94196f0c9445cf3b6053d14efec66bc79b",
+          "char_start": 855,
+          "char_end": 924,
+          "quoted_text": "Reported FY2025 cash and cash equivalents at year-end: $88.9 million."
+        }
+      ]
+    },
+    {
+      "case_id": "solstice_fy2025::convertible_notes_principal",
+      "source_id": "solstice_fy2025",
+      "field_name": "convertible_notes_principal",
+      "status": "supported",
+      "value_num": 30.0,
+      "value_text": "$30.0 million",
+      "value_unit": "USD_M",
+      "spans": [
+        {
+          "span_id": "sp_solstice_conv_primary",
+          "span_role": "primary",
+          "source_id": "solstice_fy2025",
+          "submitted_text_digest": "sha256:b40f915886b58c9638e625dff5951c94196f0c9445cf3b6053d14efec66bc79b",
+          "char_start": 927,
+          "char_end": 1018,
+          "quoted_text": "Convertible senior notes (3.25% due 2030) outstanding principal at year-end: $30.0 million."
+        }
+      ]
+    },
+    {
+      "case_id": "solstice_fy2025::scope3_emissions_tco2e",
+      "source_id": "solstice_fy2025",
+      "field_name": "scope3_emissions_tco2e",
+      "status": "abstained",
+      "value_num": null,
+      "value_text": null,
+      "value_unit": "tCO2e",
+      "spans": []
+    }
+  ]
+}

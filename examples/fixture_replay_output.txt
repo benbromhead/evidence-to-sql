@@ -1,0 +1,74 @@
+========================================================================================
+evidence-to-sql | duckdb | SYNTHETIC FIXTURE REPLAY (offline; live not run)
+Fixture: annual-filings-v1 (3 fictional FY2025 filings x 6 fields = 18 rows)
+Status: SYNTHETIC FIXTURE REPLAY — live not run (no network or API calls made).
+========================================================================================
+
+1. SAVED DUCKDB QUERY (`demo/queries/audited_findings.sql`) — 18 ROWS, ZERO FAN-OUT
+----------------------------------------------------------------------------------------
+ #  Source          Field                        Status     Value           SQL OK Evidence Path
+----------------------------------------------------------------------------------------
+ 1  aurora_fy2025   total_revenue                supported  $482.6 million  TRUE   fixtures/filings/filing_aurora_2025.txt:L11-L11 [1053:1112]
+ 2  aurora_fy2025   total_debt                   supported  $118.5 million  TRUE   fixtures/filings/filing_aurora_2025.txt:L12-L12 [1115:1186]
+ 3  aurora_fy2025   active_credit_facility_limit supported  $75.0 million   TRUE   fixtures/filings/filing_aurora_2025.txt:L16-L16 [1364:1447]
+ 4  aurora_fy2025   cash_and_equivalents         supported  $61.4 million   TRUE   fixtures/filings/filing_aurora_2025.txt:L13-L13 [1189:1258]
+ 5  aurora_fy2025   convertible_notes_principal  abstained  NULL            NULL   NULL (abstained)
+ 6  aurora_fy2025   scope3_emissions_tco2e       supported  41,200 tCO2e    TRUE   fixtures/filings/filing_aurora_2025.txt:L23-L23 [1999:2065]
+ 7  meridian_fy2025 total_revenue                supported  $319.2 million  TRUE   fixtures/filings/filing_meridian_2025.txt:L10-L10 [757:816]
+ 8  meridian_fy2025 total_debt                   supported  $94.0 million   TRUE   fixtures/filings/filing_meridian_2025.txt:L11-L11 [819:889]
+ 9  meridian_fy2025 active_credit_facility_limit abstained  NULL            NULL   NULL (abstained)
+10  meridian_fy2025 cash_and_equivalents         supported  $44.8 million   TRUE   fixtures/filings/filing_meridian_2025.txt:L12-L12 [892:961]
+11  meridian_fy2025 convertible_notes_principal  supported  $50.0 million   TRUE   fixtures/filings/filing_meridian_2025.txt:L13-L13 [964:1055]
+12  meridian_fy2025 scope3_emissions_tco2e       abstained  NULL            NULL   NULL (abstained)
+13  solstice_fy2025 total_revenue                supported  $205.7 million  TRUE   fixtures/filings/filing_solstice_2025.txt:L10-L10 [720:779]
+14  solstice_fy2025 total_debt                   supported  $63.2 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L11-L11 [782:852]
+15  solstice_fy2025 active_credit_facility_limit supported  $35.0 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L16-L16 [1100:1193]
+16  solstice_fy2025 cash_and_equivalents         supported  $88.9 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L12-L12 [855:924]
+17  solstice_fy2025 convertible_notes_principal  supported  $30.0 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L13-L13 [927:1018]
+18  solstice_fy2025 scope3_emissions_tco2e       abstained  NULL            NULL   NULL (abstained)
+
+2. REPORTED DEBT BESIDE STALE DUPLICATE NOTE (SAME SINGLE SELECT, NO ROW EXPANSION)
+----------------------------------------------------------------------------------------
+Case: aurora_fy2025::total_debt (Aurora Timber & Rail Corp.)
+  Reported Value  : $118.5 million  [fixtures/filings/filing_aurora_2025.txt:L12-L12 [1115:1186]]
+  Exact Quote     : "Reported FY2025 total consolidated debt carrying value: $118.5 million."
+  Stale Duplicate : [fixtures/filings/filing_aurora_2025.txt:L7-L7 [667:747]]
+  Stale Note Quote: "preliminary Q3 schedules listed a superseded total debt figure of $134.0 million"
+Case: meridian_fy2025::total_debt (Meridian Cold-Chain Logistics S.A.)
+  Reported Value  : $94.0 million  [fixtures/filings/filing_meridian_2025.txt:L11-L11 [819:889]]
+  Exact Quote     : "Reported FY2025 total consolidated debt carrying value: $94.0 million."
+  Stale Duplicate : [fixtures/filings/filing_meridian_2025.txt:L6-L6 [368:425]]
+  Stale Note Quote: "restated FY2024 comparative total debt was $102.8 million"
+
+3. SQL JOIN CARDINALITY CHECK (`demo/queries/join_fanout_demo.sql`)
+----------------------------------------------------------------------------------------
+  unsafe_unfiltered_left_join    -> rows=20  SUM(total_debt)=$488.2M
+  role_scoped_primary_join       -> rows=18  SUM(total_debt)=$275.7M
+
+4. BASELINE COMPARISON: REGEX + VALUE-ONLY vs NORMALIZED RECEIPT STREAM
+----------------------------------------------------------------------------------------
+Metric                                   Regex Naive Baseline  Receipt Stream (DuckDB)
+----------------------------------------------------------------------------------------
+Valid verified span slices                               0/18                    14/14
+Correct value on supported (n=14)                       10/14                    14/14
+Right evidence (value + gold span)                       0/14                    14/14
+Correct abstention (NULL, n=4)                            0/4                      4/4
+Evidence recall (supported)                              0.0%                   100.0%
+Errors / invalid spans                                      0                        0
+
+5. DOWNSTREAM SQL AGGREGATE IMPACT (NULL PRESERVATION vs 0-COERCION & TRAPS)
+----------------------------------------------------------------------------------------
+Field                         Unit   Receipt N/SUM/AVG              Baseline N/SUM/AVG
+----------------------------------------------------------------------------------------
+active_credit_facility_limit  USD_M  n=2 sum=110.0 avg=55.0         n=3 sum=83.0 avg=27.67
+cash_and_equivalents          USD_M  n=3 sum=195.1 avg=65.03        n=3 sum=195.1 avg=65.03
+convertible_notes_principal   USD_M  n=2 sum=80.0 avg=40.0          n=3 sum=80.0 avg=26.67
+scope3_emissions_tco2e        tCO2e  n=1 sum=41200.0 avg=41200.0    n=3 sum=41200.0 avg=13733.33
+total_debt                    USD_M  n=3 sum=275.7 avg=91.9         n=3 sum=300.0 avg=100.0
+total_revenue                 USD_M  n=3 sum=1007.5 avg=335.83      n=3 sum=1007.5 avg=335.83
+
+6. FAILURE CONDITION CHECK: VALID SLICE != RIGHT EVIDENCE
+----------------------------------------------------------------------------------------
+  Case         : aurora_fy2025::total_debt
+  Cited quote  : "preliminary Q3 schedules listed a superseded total debt figure of $134.0 million"
+  Evaluation   : valid_span=True | right_evidence=False | outcome=wrong_evidence_valid_span

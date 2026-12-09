@@ -1,0 +1,30 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test and coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local DuckDB scratch files
+*.duckdb
+*.duckdb.wal
+
+# Environment / secrets
+.env
+.env.*
+
+# Web frontend dependencies (web/dist is kept for static hosting)
+web/node_modules/
+!web/dist/
