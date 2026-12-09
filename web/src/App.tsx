@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   CheckCircle2,
   Database,
   FileCheck2,
@@ -15,6 +14,7 @@ import type { DataMode, FieldName, SourceId } from './types';
 import { FindingsTable, type ArmViewMode, type StatusFilter } from './components/FindingsTable';
 import { FilingViewer } from './components/FilingViewer';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
+import { OspGen1Explainer } from './components/OspGen1Explainer';
 import { SqlReceiptSandbox, type VerifierPresetInput } from './components/SqlReceiptSandbox';
 
 function formatUsdCost(usd: number): string {
@@ -163,60 +163,13 @@ export const App: React.FC = () => {
 
       {/* Main Content Container */}
       <main className="mx-auto max-w-[1400px] px-5 py-4 space-y-4">
-        {/* Live Telemetry Strip (only when Live osp-gen1 mode is active) */}
-        {dataMode === 'live' && liveTelemetry && (
-          <section
-            aria-label="Measured live osp-gen1 telemetry"
-            className="rounded-xl border border-emerald-200/90 bg-emerald-50/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-xs"
-          >
-            <div className="flex items-center gap-2 text-emerald-950 font-semibold">
-              <Activity className="h-4 w-4 text-emerald-600 shrink-0" />
-              <span>Measured Lanius API Run</span>
-              <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-900">
-                18/18 PASS
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px] text-slate-700">
-              <span>
-                <span className="text-slate-500">model:</span>{' '}
-                <strong className="text-slate-950">{liveTelemetry.model}</strong>
-              </span>
-              <span>
-                <span className="text-slate-500">calls:</span>{' '}
-                <strong className="text-slate-950">{liveTelemetry.total_calls}</strong>
-              </span>
-              <span>
-                <span className="text-slate-500">input_tokens:</span>{' '}
-                <strong className="text-slate-950">
-                  {liveTelemetry.total_input_tokens.toLocaleString()}
-                </strong>
-              </span>
-              <span>
-                <span className="text-slate-500">cost:</span>{' '}
-                <strong className="text-emerald-800">
-                  {formatUsdCost(liveTelemetry.total_measured_cost_usd)}
-                </strong>
-              </span>
-              <span>
-                <span className="text-slate-500">provider_ms (warm avg):</span>{' '}
-                <strong className="text-slate-950">
-                  {Math.round(liveTelemetry.warm_provider_latency_avg_ms)}ms
-                </strong>{' '}
-                <span className="text-slate-500">
-                  (call 1: {(liveTelemetry.cold_start_provider_ms / 1000).toFixed(2)}s)
-                </span>
-              </span>
-              <span>
-                <span className="text-slate-500">e2e (warm avg):</span>{' '}
-                <strong className="text-slate-950">
-                  {(liveTelemetry.warm_network_latency_avg_ms / 1000).toFixed(2)}s
-                </strong>{' '}
-                <span className="text-slate-500">
-                  (total {(liveTelemetry.receipt_pipeline_ms / 1000).toFixed(2)}s w/ cold start)
-                </span>
-              </span>
-            </div>
-          </section>
+        {/* How osp-gen1 is used + Measured Performance Strip */}
+        {liveDataset.liveTelemetry && (
+          <OspGen1Explainer
+            dataMode={dataMode}
+            telemetry={liveDataset.liveTelemetry}
+            liveSummary={liveDataset.receiptSummary}
+          />
         )}
         {/* KPI Summary Strip */}
         <section

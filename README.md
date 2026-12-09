@@ -4,11 +4,26 @@ Turn unstructured filing text into queryable DuckDB tables where every nonempty 
 
 **Live Static Demo:** [https://benbromhead.github.io/evidence-to-sql/](https://benbromhead.github.io/evidence-to-sql/) — browse the archived live `osp-gen1` run (2026-12-09) or switch to the offline synthetic fixture replay directly in your browser (no backend or API key required).
 
-## Live `osp-gen1` Run (2026-12-09)
+## How `osp-gen1` is used
 
-Measured run of `python -m demo duckdb --mode live` against the Lanius API (`POST /v1/extract_batch`, 3 calls — one per filing × 6 questions = 18 rows; full output in [`examples/live_osp_gen1_output.txt`](examples/live_osp_gen1_output.txt) and JSON in [`examples/live_osp_gen1_report.json`](examples/live_osp_gen1_report.json)):
+1. **Input:** Each normalized FY2025 filing (UTF-8 with LF line endings) is sent alongside its 6 structured financial and ESG questions (revenue, total debt, active credit facility limit, cash & equivalents, convertible notes principal, and Scope 3 emissions).
+2. **`osp-gen1` extraction (`POST /v1/extract_batch`, `return_evidence=true`):** One batch call per filing (3 calls total) evaluates all 6 questions in a single pass over the document. `osp-gen1` returns exact half-open Unicode character offsets `[start, end)` for supported figures, or an explicit abstention when a filing omits a disclosure.
+3. **Verified SQL result:** Every returned quote is sliced client-side against the SHA-256-hashed filing text, loaded into DuckDB (`sources`, `findings`, `evidence_spans`), and re-verified inside SQL with `substr(...)`. Absent disclosures remain `NULL` instead of `0`, and role-scoped joins prevent duplicate row inflation or stale-note leakage.
 
-| Metric | Regex Naive Baseline | Live `osp-gen1` + DuckDB |
+## Measured `osp-gen1` performance (2026-12-09)
+
+Measured run of `python -m demo duckdb --mode live` against Lanius `osp-gen1` (full output in [`examples/live_osp_gen1_output.txt`](examples/live_osp_gen1_output.txt) and raw JSON in [`examples/live_osp_gen1_report.json`](examples/live_osp_gen1_report.json)):
+
+| Telemetry Metric | Measured Value (`2026-12-09`) |
+| --- | --- |
+| Endpoint & calls | `POST /v1/extract_batch` (`return_evidence=true`) · **3 calls** (1 per filing × 6 questions = 18 rows) |
+| Accuracy & valid spans | **18/18** passed · **14/14** SQL-verified spans (100%) · **4/4** correct `NULL` abstentions |
+| Billed input tokens | **1,797 tokens** (`680` Aurora, `600` Meridian, `517` Solstice) |
+| Measured cost | **$0.000054 USD** (`$5.391e-05` exact) |
+| Provider compute latency (`latency_ms`) | **746.2 ms** warm avg (`770.9 ms` Meridian, `721.4 ms` Solstice) · **2,386.0 ms** on call 1 cold start |
+| End-to-end client latency | **1.03 s** warm avg (`1,039.0 ms` Meridian, `1,026.8 ms` Solstice) · **58.52 s** on call 1 cold start (`60.59 s` total wall time) |
+
+| Downstream Quality Metric | Regex Naive Baseline | Live `osp-gen1` + DuckDB |
 | --- | --- | --- |
 | Overall findings passed | 10/18 | **18/18** |
 | Valid SQL-verified span slices | 0/18 | **14/14** (100%) |
@@ -16,8 +31,6 @@ Measured run of `python -m demo duckdb --mode live` against the Lanius API (`POS
 | Correct `NULL` abstention (absent fields) | 0/4 | **4/4** (100%) |
 | Scope 3 `AVG` (`tCO2e`) | 13,733.33 (0-coerced) | **41,200.0** (`NULL`-safe) |
 | Total Debt `SUM` (`USD_M`) | $300.0M (hit stale note) | **$275.7M** |
-
-**Measured API telemetry:** `1,797` billed input tokens across `3` calls (`$0.000054` USD total). Warm calls averaged `1.03s` end-to-end (`746ms` provider latency: `771ms` Meridian, `721ms` Solstice); the first call (`aurora_fy2025`) experienced a `58.5s` end-to-end cold start (`2.39s` provider latency, `60.59s` total pipeline wall time).
 
 ## Sample Output (Offline Synthetic Fixture Replay)
 
