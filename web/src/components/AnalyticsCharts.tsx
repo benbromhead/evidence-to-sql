@@ -91,28 +91,28 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
   const qualityData = [
     {
-      metric: 'Source Link',
+      metric: 'Exact quotes',
       receipts: Math.round((receiptSummary.valid_span_count / receiptSummary.expected_supported) * 100),
       baseline: Math.round((baselineSummary.valid_span_count / baselineSummary.total_cases) * 100),
       receiptDetail: `${receiptSummary.valid_span_count}/${receiptSummary.expected_supported}`,
       baselineDetail: `${baselineSummary.valid_span_count}/${baselineSummary.total_cases}`,
     },
     {
-      metric: 'Right Quote',
+      metric: 'Right clause',
       receipts: Math.round((receiptSummary.right_evidence_count / receiptSummary.expected_supported) * 100),
       baseline: Math.round((baselineSummary.right_evidence_count / baselineSummary.expected_supported) * 100),
       receiptDetail: `${receiptSummary.right_evidence_count}/${receiptSummary.expected_supported}`,
       baselineDetail: `${baselineSummary.right_evidence_count}/${baselineSummary.expected_supported}`,
     },
     {
-      metric: 'NULL Kept',
+      metric: "Not found",
       receipts: Math.round((receiptSummary.correct_abstention_count / receiptSummary.expected_abstained) * 100),
       baseline: Math.round((baselineSummary.correct_abstention_count / baselineSummary.expected_abstained) * 100),
       receiptDetail: `${receiptSummary.correct_abstention_count}/${receiptSummary.expected_abstained}`,
       baselineDetail: `${baselineSummary.correct_abstention_count}/${baselineSummary.expected_abstained}`,
     },
     {
-      metric: 'Value Match',
+      metric: 'Right number',
       receipts: Math.round((receiptSummary.value_match_supported_count / receiptSummary.expected_supported) * 100),
       baseline: Math.round(
         (baselineSummary.value_match_supported_count / baselineSummary.expected_supported) * 1000,
@@ -234,7 +234,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
                 Live run cited <strong className="text-emerald-700 font-semibold">primary figures only</strong>
               </span>
               <span className="font-mono font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                0 fan-out (switch to Fixture to demo)
+                0 extra rows (switch to Offline sample data to demo)
               </span>
             </>
           )}
@@ -355,7 +355,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
                   }}
                   formatter={(val: number, name: string) => [
                     `$${val.toFixed(2)}M`,
-                    name === 'receipts' ? 'Receipts (NULL-Safe)' : 'Regex Baseline',
+                    name === 'receipts' ? 'osp-gen1 (NULL-safe)' : 'Regex baseline',
                   ]}
                 />
                 <Legend
@@ -364,14 +364,14 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
                 />
                 <Bar
                   dataKey="receipts"
-                  name="Receipts"
+                  name="osp-gen1 (NULL-safe)"
                   fill="#059669"
                   radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="baseline"
-                  name="Baseline"
+                  name="Regex baseline"
                   fill="#e11d48"
                   radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
@@ -391,14 +391,14 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
         </div>
       </div>
 
-      {/* Chart 3: Per-Arm Quality Breakdown */}
+      {/* Chart 3: Approach Quality Comparison */}
       <div className="flex flex-col rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-4">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
             3. Extraction Accuracy Breakdown
           </h3>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Source link, right passage, NULL preservation &amp; figure match (% of cases)
+            Exact quotes, right clause, correct &apos;Not found&apos; (NULL) &amp; right number (%)
           </p>
         </div>
 
@@ -412,6 +412,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
               <XAxis
                 dataKey="metric"
+                interval={0}
                 tick={{ fontSize: 10.5, fill: '#334155', fontWeight: 500 }}
                 axisLine={{ stroke: '#cbd5e1' }}
                 tickLine={false}
@@ -434,7 +435,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
                 }}
                 formatter={(val: number, name: string) => [
                   `${val}%`,
-                  name === 'receipts' ? 'Receipt Stream (DuckDB)' : 'Naive Regex Baseline',
+                  name === 'receipts' ? 'osp-gen1 (NULL-safe)' : 'Regex baseline',
                 ]}
               />
               <Legend
@@ -443,7 +444,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
               />
               <Bar
                 dataKey="receipts"
-                name="Receipt Stream"
+                name="osp-gen1 (NULL-safe)"
                 fill="#059669"
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}
@@ -457,7 +458,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
               </Bar>
               <Bar
                 dataKey="baseline"
-                name="Regex Baseline"
+                name="Regex baseline"
                 fill="#e11d48"
                 radius={[4, 4, 0, 0]}
                 isAnimationActive={false}

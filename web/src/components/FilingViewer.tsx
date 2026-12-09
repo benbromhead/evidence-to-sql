@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { AuditedFindingRow, SourceDocument } from '../types';
+import { FIELD_LABELS } from '../data/fixtures';
 import { sha256Digest } from '../lib/sha256';
 import type { ArmViewMode } from './FindingsTable';
 
@@ -238,8 +239,8 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
       {/* Selected Case Summary & Side-by-Side Stale Note Callout */}
       <div className="border-b border-slate-200/80 bg-white px-4 py-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
-            {row.case_id}
+          <span className="text-xs font-semibold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded">
+            {row.short_name} · {FIELD_LABELS[row.field_name]}
           </span>
           <span className="text-[11px] text-slate-500">
             Source Filing Viewer
@@ -260,7 +261,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
           >
             <div className="flex items-center justify-between gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
-                {row.status === 'supported' ? 'Cited Figure' : 'Kept as NULL'}
+                {row.status === 'supported' ? 'osp-gen1 Cited Figure' : "Said 'Not found' (NULL)"}
               </span>
               {row.primary_span && (
                 <button

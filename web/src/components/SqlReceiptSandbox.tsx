@@ -22,10 +22,10 @@ type SqlPresetKey =
   | 'stale_duplicates_audit';
 
 const PRESET_TABS: ReadonlyArray<[SqlPresetKey, string]> = [
-  ['audited_findings', 'audited_findings.sql'],
-  ['join_fanout_demo', 'join_fanout_demo.sql'],
-  ['null_vs_zero_avg', 'null_vs_zero_avg.sql'],
-  ['stale_duplicates_audit', 'stale_duplicates_audit.sql'],
+  ['audited_findings', 'All extracted findings'],
+  ['join_fanout_demo', 'Safe vs unsafe SQL join'],
+  ['null_vs_zero_avg', 'NULL vs 0 averages'],
+  ['stale_duplicates_audit', 'Stale footnotes audit'],
 ];
 
 export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
@@ -176,17 +176,24 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
   return (
     <section className="rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
       {/* Sandbox Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-slate-50/70 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-200/70 bg-indigo-50/40 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-900 text-white">
             <Database className="h-3.5 w-3.5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 tracking-tight">
-              Interactive DuckDB SQL Explorer
-            </h2>
-            <p className="text-xs text-slate-500">
-              Switch saved queries, test <code className="font-mono">NULL</code> vs <code className="font-mono">0</code> aggregates and join fan-out, or click any result row to read its source filing passage above.
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-950 tracking-tight">
+                Try It Yourself: Query &amp; Join Sandbox
+              </h2>
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
+                Interactive sandbox · runs locally
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Switch saved DuckDB queries, test <code className="font-mono">NULL</code> vs{' '}
+              <code className="font-mono">0</code> averages or unsafe joins, and click any result row
+              to jump to its filing quote above.
             </p>
           </div>
         </div>
@@ -201,7 +208,7 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
                 key={key}
                 type="button"
                 onClick={() => setSqlPreset(key)}
-                className={`rounded-md px-2.5 py-1.5 font-mono text-[11.5px] font-medium transition-colors border ${
+                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors border ${
                   sqlPreset === key
                     ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -214,29 +221,29 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
 
           {sqlPreset === 'audited_findings' && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-mono text-[11px] font-semibold text-slate-500">WHERE:</span>
+              <span className="text-[11px] font-semibold text-slate-500">Filter:</span>
               <select
-                aria-label="SQL WHERE source_id"
+                aria-label="Filter by company"
                 value={whereSource}
                 onChange={(e) => setWhereSource(e.target.value as SourceId | 'all')}
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-700"
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11.5px] text-slate-700"
               >
-                <option value="all">source_id = *</option>
-                <option value="aurora_fy2025">aurora_fy2025</option>
-                <option value="meridian_fy2025">meridian_fy2025</option>
-                <option value="solstice_fy2025">solstice_fy2025</option>
+                <option value="all">All companies</option>
+                <option value="aurora_fy2025">Aurora Timber &amp; Rail</option>
+                <option value="meridian_fy2025">Meridian Cold-Chain</option>
+                <option value="solstice_fy2025">Solstice Grid Storage</option>
               </select>
               <select
-                aria-label="SQL WHERE status"
+                aria-label="Filter by status"
                 value={whereStatus}
                 onChange={(e) =>
                   setWhereStatus(e.target.value as 'all' | 'supported' | 'abstained')
                 }
-                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-700"
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11.5px] text-slate-700"
               >
-                <option value="all">status = *</option>
-                <option value="supported">status = &apos;supported&apos;</option>
-                <option value="abstained">status = &apos;abstained&apos;</option>
+                <option value="all">All statuses</option>
+                <option value="supported">Reported only</option>
+                <option value="abstained">Said &apos;Not found&apos; (NULL)</option>
               </select>
               <label className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 cursor-pointer">
                 <input
@@ -245,7 +252,7 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
                   onChange={(e) => setWhereOnlyStale(e.target.checked)}
                   className="rounded border-slate-300 text-slate-900 focus:ring-slate-500"
                 />
-                <span className="font-mono">stale_duplicate IS NOT NULL</span>
+                <span>Has stale footnote</span>
               </label>
               <label
                 className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
@@ -497,7 +504,7 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
                         <td colSpan={4} className="py-6 px-3 text-center text-slate-500">
                           No stale footnote rows in the live{' '}
                           <code className="font-mono">osp-gen1</code> run (the model cited primary
-                          FY2025 figures directly). Switch to <strong>Synthetic Fixture</strong>{' '}
+                          FY2025 figures directly). Switch to <strong>Offline sample data</strong>{' '}
                           above to inspect side-by-side stale footnote joins.
                         </td>
                       </tr>

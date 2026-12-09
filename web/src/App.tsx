@@ -93,7 +93,7 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Segmented Toggle: Live osp-gen1 vs Synthetic Fixture */}
+            {/* Segmented Toggle: Live osp-gen1 run vs Offline sample data */}
             <div
               className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold"
               role="tablist"
@@ -115,7 +115,7 @@ export const App: React.FC = () => {
                     dataMode === 'live' ? 'bg-emerald-500' : 'bg-slate-400'
                   }`}
                 />
-                <span>Live osp-gen1 (2026-12-09)</span>
+                <span>Live osp-gen1 run</span>
               </button>
               <button
                 type="button"
@@ -133,7 +133,7 @@ export const App: React.FC = () => {
                     dataMode === 'fixture' ? 'bg-amber-500' : 'bg-slate-400'
                   }`}
                 />
-                <span>Synthetic Fixture</span>
+                <span>Offline sample data</span>
               </button>
             </div>
 
@@ -151,7 +151,7 @@ export const App: React.FC = () => {
                 role="status"
               >
                 <span className="h-2 w-2 rounded-full bg-amber-500" />
-                <span>SYNTHETIC FIXTURE REPLAY · LIVE NOT RUN</span>
+                <span>OFFLINE SAMPLE DATA · LIVE NOT RUN</span>
               </div>
             )}
           </div>
@@ -160,17 +160,32 @@ export const App: React.FC = () => {
 
       {/* Main Content Container */}
       <main className="mx-auto max-w-[1400px] px-5 py-4 space-y-4">
-        {/* How osp-gen1 is used + Measured Performance Strip */}
+        {/* What this demo is testing + Approach Cards + Measured Telemetry */}
         {liveDataset.liveTelemetry && (
           <OspGen1Explainer
             dataMode={dataMode}
             telemetry={liveDataset.liveTelemetry}
             liveSummary={liveDataset.receiptSummary}
+            baselineSummary={liveDataset.baselineSummary}
+            aggregates={liveDataset.aggregates}
           />
         )}
+
+        {/* Section Divider: Measured Results */}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
+          <div>
+            <h2 className="text-sm font-bold tracking-tight text-slate-900">
+              {dataMode === 'live' ? 'Measured Results (Live osp-gen1 Run)' : 'Offline Sample Data Results'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              18 extracted SQL rows, verified source quotes, and side-by-side DuckDB aggregate checks.
+            </p>
+          </div>
+        </div>
+
         {/* KPI Summary Strip */}
         <section
-          aria-label="Key audit invariants"
+          aria-label="Key extraction results"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
         >
           <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -182,23 +197,23 @@ export const App: React.FC = () => {
               <span className="font-mono text-xl font-bold text-slate-950 tabular-nums">
                 18 rows
               </span>
-              <span className="text-xs font-medium text-emerald-700">0 duplicate fan-out</span>
+              <span className="text-xs font-medium text-emerald-700">0 duplicate rows</span>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              14 reported · 4 missing kept as <code className="font-semibold text-slate-700">NULL</code>
+              14 reported · 4 undisclosed kept as <code className="font-semibold text-slate-700">NULL</code>
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <span>Verified Source Quotes</span>
+              <span>Exact Quotes</span>
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-mono text-xl font-bold text-slate-950 tabular-nums">
                 {dataset.receiptSummary.valid_span_count}/{dataset.receiptSummary.expected_supported}
               </span>
-              <span className="text-xs font-medium text-emerald-700">100.0% grounded</span>
+              <span className="text-xs font-medium text-emerald-700">100.0% verified</span>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
               vs <span className="font-semibold text-rose-700">0/18</span> linked passages in regex baseline
@@ -207,7 +222,7 @@ export const App: React.FC = () => {
 
           <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <span>Safe Debt SUM</span>
+              <span>Total Debt SUM</span>
               <GitFork className="h-3.5 w-3.5 text-indigo-600" />
             </div>
             <div className="mt-1 flex items-baseline gap-2">
@@ -227,7 +242,7 @@ export const App: React.FC = () => {
             <p className="mt-0.5 text-[11px] text-slate-500">
               {unsafeJoin.delta_rows > 0
                 ? `Prevents +${unsafeJoin.delta_rows} duplicate rows (+$${unsafeJoin.delta_debt_usd_m.toFixed(1)}M double-count)`
-                : 'Bypassed stale Note 7 & Note 4 footnotes cleanly'}
+                : 'Skipped stale Note 7 & Note 4 footnotes cleanly'}
             </p>
           </div>
 
@@ -245,7 +260,7 @@ export const App: React.FC = () => {
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              tCO2e (n=1) vs 0-filled baseline (n=3, -66.7%)
+              tCO2e (n=1) vs 0-filled regex (n=3, -66.7%)
             </p>
           </div>
         </section>
@@ -322,7 +337,7 @@ export const App: React.FC = () => {
                 <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
                 <span>
                   <strong className="font-semibold text-slate-700">
-                    Offline Synthetic Fixture Replay:
+                    Offline Sample Data:
                   </strong>{' '}
                   Bundled from <code className="font-mono text-slate-700">fixtures/manifest.json</code>{' '}
                   &amp;{' '}
