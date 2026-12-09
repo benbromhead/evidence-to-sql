@@ -11,22 +11,22 @@
     "line_numbering": "1-based derived from exact normalized submitted text"
   },
   "timings": {
-    "baseline_local_ms": 0.25,
-    "receipt_pipeline_ms": 60585.24
+    "baseline_local_ms": 0.26,
+    "receipt_pipeline_ms": 2775.81
   },
   "live_billing": {
     "model": "osp-gen1",
     "total_calls": 3,
     "total_input_tokens": 1797,
-    "total_measured_cost_usd": 5.391e-05,
+    "total_measured_cost_usd": 5.3910000000000004e-05,
     "batches": [
       {
         "source_id": "aurora_fy2025",
-        "request_id": "req_54050cc0a0e4e20cef71ef18",
+        "request_id": "req_7533b655788e949500e97ba6",
         "model": "osp-gen1",
         "lane": "short",
-        "network_latency_ms": 58518.53,
-        "provider_latency_ms": 2386.0,
+        "network_latency_ms": 1027.74,
+        "provider_latency_ms": 1642.2,
         "input_tokens": 680,
         "amount_nano_usd": 20400,
         "measured_cost_usd": 2.04e-05,
@@ -35,11 +35,11 @@
       },
       {
         "source_id": "meridian_fy2025",
-        "request_id": "req_9429a2868d9054f24b1c0443",
+        "request_id": "req_30ce58c2dc9b191f50d0c3cb",
         "model": "osp-gen1",
         "lane": "short",
-        "network_latency_ms": 1039.02,
-        "provider_latency_ms": 770.9,
+        "network_latency_ms": 909.4,
+        "provider_latency_ms": 605.8,
         "input_tokens": 600,
         "amount_nano_usd": 18000,
         "measured_cost_usd": 1.8e-05,
@@ -48,11 +48,11 @@
       },
       {
         "source_id": "solstice_fy2025",
-        "request_id": "req_9e80340ddcf74330ad36ed95",
+        "request_id": "req_1ea9485a50b665f51cec2b8c",
         "model": "osp-gen1",
         "lane": "short",
-        "network_latency_ms": 1026.84,
-        "provider_latency_ms": 721.4,
+        "network_latency_ms": 837.45,
+        "provider_latency_ms": 471.0,
         "input_tokens": 517,
         "amount_nano_usd": 15510,
         "measured_cost_usd": 1.551e-05,

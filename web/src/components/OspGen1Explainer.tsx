@@ -57,13 +57,13 @@ export const OspGen1Explainer: React.FC<OspGen1ExplainerProps> = ({
     {
       label: 'Provider Compute',
       value: `${telemetry.warm_provider_latency_avg_ms.toFixed(1)} ms`,
-      sub: `warm avg · ${(telemetry.cold_start_provider_ms / 1000).toFixed(2)}s call 1 cold`,
+      sub: `warm avg · ${(telemetry.cold_start_provider_ms / 1000).toFixed(2)}s call 1`,
       tone: 'text-slate-950',
     },
     {
       label: 'End-to-End Client',
       value: `${(telemetry.warm_network_latency_avg_ms / 1000).toFixed(2)} s`,
-      sub: `warm avg · ${(telemetry.cold_start_network_ms / 1000).toFixed(1)}s call 1 cold`,
+      sub: `warm avg · ${(telemetry.cold_start_network_ms / 1000).toFixed(2)}s call 1 · ${(telemetry.receipt_pipeline_ms / 1000).toFixed(2)}s total`,
       tone: 'text-slate-950',
     },
   ];

@@ -58,4 +58,4 @@ total_revenue                 USD_M  n=3 sum=1007.5 avg=335.83      n=3 sum=1007
 
 7. MEASURED LIVE LANIUS API TELEMETRY
 ----------------------------------------------------------------------------------------
-  Model=osp-gen1 | Calls=3 | Billed input tokens=1797 | Measured cost=$5.391e-05
+  Model=osp-gen1 | Calls=3 | Billed input tokens=1797 | Measured cost=$5.3910000000000004e-05

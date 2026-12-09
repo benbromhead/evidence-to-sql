@@ -20,8 +20,8 @@ Measured run of `python -m demo duckdb --mode live` against Lanius `osp-gen1` (f
 | Accuracy & source quotes | **18/18** passed · **14/14** verified source quotes (100%) · **4/4** correct `NULL` abstentions |
 | Billed input tokens | **1,797 tokens** (`680` Aurora, `600` Meridian, `517` Solstice) |
 | Measured cost | **$0.000054 USD** (`$5.391e-05` exact) |
-| Provider compute latency (`latency_ms`) | **746.2 ms** warm avg (`770.9 ms` Meridian, `721.4 ms` Solstice) · **2,386.0 ms** on call 1 cold start |
-| End-to-end client latency | **1.03 s** warm avg (`1,039.0 ms` Meridian, `1,026.8 ms` Solstice) · **58.52 s** on call 1 cold start (`60.59 s` total wall time) |
+| Provider compute latency (`latency_ms`) | **538.4 ms** warm avg (`605.8 ms` Meridian, `471.0 ms` Solstice) · **1,642.2 ms** on call 1 (`906.3 ms` 3-call avg) |
+| End-to-end client latency | **0.87 s** warm avg (`909.4 ms` Meridian, `837.5 ms` Solstice) · **1.03 s** on call 1 (`2.78 s` total wall time) |
 
 | Downstream Quality Metric | Regex Naive Baseline | Live `osp-gen1` + DuckDB |
 | --- | --- | --- |
