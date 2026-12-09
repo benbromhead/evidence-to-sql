@@ -91,21 +91,21 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
   const qualityData = [
     {
-      metric: 'Valid Span',
+      metric: 'Source Link',
       receipts: Math.round((receiptSummary.valid_span_count / receiptSummary.expected_supported) * 100),
       baseline: Math.round((baselineSummary.valid_span_count / baselineSummary.total_cases) * 100),
       receiptDetail: `${receiptSummary.valid_span_count}/${receiptSummary.expected_supported}`,
       baselineDetail: `${baselineSummary.valid_span_count}/${baselineSummary.total_cases}`,
     },
     {
-      metric: 'Right Evid.',
+      metric: 'Right Quote',
       receipts: Math.round((receiptSummary.right_evidence_count / receiptSummary.expected_supported) * 100),
       baseline: Math.round((baselineSummary.right_evidence_count / baselineSummary.expected_supported) * 100),
       receiptDetail: `${receiptSummary.right_evidence_count}/${receiptSummary.expected_supported}`,
       baselineDetail: `${baselineSummary.right_evidence_count}/${baselineSummary.expected_supported}`,
     },
     {
-      metric: 'Abstention',
+      metric: 'NULL Kept',
       receipts: Math.round((receiptSummary.correct_abstention_count / receiptSummary.expected_abstained) * 100),
       baseline: Math.round((baselineSummary.correct_abstention_count / baselineSummary.expected_abstained) * 100),
       receiptDetail: `${receiptSummary.correct_abstention_count}/${receiptSummary.expected_abstained}`,
@@ -129,10 +129,10 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
-              1. Join Fan-Out Comparison
+              1. Prevent Join Double-Counting
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              <code>join_fanout_demo.sql</code> · Role-scoped vs unfiltered join
+              <code>join_fanout_demo.sql</code> · Role-scoped vs unfiltered footnote join
             </p>
           </div>
           <div className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] shrink-0">
@@ -231,7 +231,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
           ) : (
             <>
               <span className="text-slate-600">
-                Live run emitted <strong className="text-emerald-700 font-semibold">primary spans only</strong>
+                Live run cited <strong className="text-emerald-700 font-semibold">primary figures only</strong>
               </span>
               <span className="font-mono font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
                 0 fan-out (switch to Fixture to demo)
@@ -246,12 +246,12 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
         <div className="flex items-start justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
-              2. NULL vs 0-Coercion Drift
+              2. NULL vs 0 Aggregate Impact
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
               {aggView === 'scope3'
-                ? 'AVG(scope3_emissions_tco2e) dilution from 2 coerced 0s'
-                : 'AVG(value_num) across USD_M fields with drift'}
+                ? 'AVG(scope3_emissions_tco2e) skew when 2 missing filings become 0'
+                : 'AVG(value_num) across USD_M metrics with missing/stale values'}
             </p>
           </div>
           <div className="inline-flex rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] shrink-0">
@@ -395,10 +395,10 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
       <div className="flex flex-col rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-4">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-slate-900 tracking-tight">
-            3. Per-Arm Quality Breakdown
+            3. Extraction Accuracy Breakdown
           </h3>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Valid Span vs Right Evidence vs Correct Abstention (% of cases)
+            Source link, right passage, NULL preservation &amp; figure match (% of cases)
           </p>
         </div>
 
@@ -475,11 +475,8 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
         <div className="mt-2 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-600">
           <AlertOctagon className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-          <span className="truncate" title="Citing Aurora Note 7 ($134.0M): valid_span=True, right_evidence=False (wrong_evidence_valid_span)">
-            Valid slice ≠ right evidence:{' '}
-            <code className="font-mono text-[10.5px] font-semibold text-amber-800">
-              wrong_evidence_valid_span
-            </code>
+          <span className="truncate" title="Citing Aurora stale Note 7 ($134.0M) instead of the FY2025 balance sheet ($118.5M) skews portfolio debt totals.">
+            Stale footnote trap: citing Note 7 ($134.0M) skews FY2025 total debt.
           </span>
         </div>
       </div>

@@ -1,14 +1,14 @@
 # evidence-to-sql
 
-Turn unstructured filing text into queryable DuckDB tables where every nonempty field joins back to an exact verified quote, reported values sit beside superseded note duplicates without SQL join expansion, and missing disclosures remain `NULL` instead of `0`.
+Turn unstructured financial filings into reliable DuckDB SQL tables where every figure links back to its exact source passage, missing values stay `NULL` (never silently turning into `0` and skewing `AVG()`), and SQL joins never double-count stale footnotes.
 
 **Live Static Demo:** [https://benbromhead.github.io/evidence-to-sql/](https://benbromhead.github.io/evidence-to-sql/) — browse the archived live `osp-gen1` run (2026-12-09) or switch to the offline synthetic fixture replay directly in your browser (no backend or API key required).
 
 ## How `osp-gen1` is used
 
-1. **Input:** Each normalized FY2025 filing (UTF-8 with LF line endings) is sent alongside its 6 structured financial and ESG questions (revenue, total debt, active credit facility limit, cash & equivalents, convertible notes principal, and Scope 3 emissions).
-2. **`osp-gen1` extraction (`POST /v1/extract_batch`, `return_evidence=true`):** One batch call per filing (3 calls total) evaluates all 6 questions in a single pass over the document. `osp-gen1` returns exact half-open Unicode character offsets `[start, end)` for supported figures, or an explicit abstention when a filing omits a disclosure.
-3. **Verified SQL result:** Every returned quote is sliced client-side against the SHA-256-hashed filing text, loaded into DuckDB (`sources`, `findings`, `evidence_spans`), and re-verified inside SQL with `substr(...)`. Absent disclosures remain `NULL` instead of `0`, and role-scoped joins prevent duplicate row inflation or stale-note leakage.
+1. **Input:** Each FY2025 annual filing is sent alongside 6 structured financial and ESG questions (revenue, total debt, active credit facility limit, cash & equivalents, convertible notes principal, and Scope 3 emissions).
+2. **`osp-gen1` extraction (`POST /v1/extract_batch`, `return_evidence=true`):** One batch call per filing (3 calls total) evaluates all 6 questions in a single pass over the document. `osp-gen1` returns each figure paired with its exact supporting passage in the filing, or an explicit abstention when a filing omits a disclosure.
+3. **Reliable DuckDB tables:** Extracted figures and quotes are verified against the source filing text and loaded into DuckDB (`sources`, `findings`, `evidence_spans`). Absent disclosures remain `NULL` instead of turning into `0`, and role-scoped joins keep superseded footnotes from double-counting debt totals.
 
 ## Measured `osp-gen1` performance (2026-12-09)
 
@@ -17,7 +17,7 @@ Measured run of `python -m demo duckdb --mode live` against Lanius `osp-gen1` (f
 | Telemetry Metric | Measured Value (`2026-12-09`) |
 | --- | --- |
 | Endpoint & calls | `POST /v1/extract_batch` (`return_evidence=true`) · **3 calls** (1 per filing × 6 questions = 18 rows) |
-| Accuracy & valid spans | **18/18** passed · **14/14** SQL-verified spans (100%) · **4/4** correct `NULL` abstentions |
+| Accuracy & source quotes | **18/18** passed · **14/14** verified source quotes (100%) · **4/4** correct `NULL` abstentions |
 | Billed input tokens | **1,797 tokens** (`680` Aurora, `600` Meridian, `517` Solstice) |
 | Measured cost | **$0.000054 USD** (`$5.391e-05` exact) |
 | Provider compute latency (`latency_ms`) | **746.2 ms** warm avg (`770.9 ms` Meridian, `721.4 ms` Solstice) · **2,386.0 ms** on call 1 cold start |
@@ -26,10 +26,10 @@ Measured run of `python -m demo duckdb --mode live` against Lanius `osp-gen1` (f
 | Downstream Quality Metric | Regex Naive Baseline | Live `osp-gen1` + DuckDB |
 | --- | --- | --- |
 | Overall findings passed | 10/18 | **18/18** |
-| Valid SQL-verified span slices | 0/18 | **14/14** (100%) |
-| Correct value + gold evidence (supported) | 0/14 | **14/14** (100%) |
+| Verified source quotes linked in SQL | 0/18 | **14/14** (100%) |
+| Correct figure + right source passage | 0/14 | **14/14** (100%) |
 | Correct `NULL` abstention (absent fields) | 0/4 | **4/4** (100%) |
-| Scope 3 `AVG` (`tCO2e`) | 13,733.33 (0-coerced) | **41,200.0** (`NULL`-safe) |
+| Scope 3 `AVG` (`tCO2e`) | 13,733.33 (0-filled) | **41,200.0** (`NULL`-safe) |
 | Total Debt `SUM` (`USD_M`) | $300.0M (hit stale note) | **$275.7M** |
 
 ## Sample Output (Offline Synthetic Fixture Replay)
@@ -105,9 +105,9 @@ cd web && npm ci && npm run dev
 
 | Table | Purpose |
 | --- | --- |
-| `sources` | Exact submitted filing text and UTF-8 SHA-256 digest (`3` filings) |
+| `sources` | Exact submitted filing text and SHA-256 digest (`3` filings) |
 | `findings` | One row per `(source_id, field_name)` question; absent disclosures remain `NULL` (`18` rows) |
-| `evidence_spans` | Verified Unicode code-point quotes keyed by `(source_id, field_name, span_role)` |
+| `evidence_spans` | Verified source quotes linked to each finding (`primary` or `stale_duplicate`) |
 | `baseline_findings` | Naive regex baseline output for side-by-side comparison |
 
 ## License

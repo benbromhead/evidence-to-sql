@@ -15,7 +15,7 @@ import { FindingsTable, type ArmViewMode, type StatusFilter } from './components
 import { FilingViewer } from './components/FilingViewer';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
 import { OspGen1Explainer } from './components/OspGen1Explainer';
-import { SqlReceiptSandbox, type VerifierPresetInput } from './components/SqlReceiptSandbox';
+import { SqlReceiptSandbox } from './components/SqlReceiptSandbox';
 
 function formatUsdCost(usd: number): string {
   return `$${usd.toFixed(6)}`;
@@ -34,9 +34,7 @@ export const App: React.FC = () => {
   const [fieldFilter, setFieldFilter] = useState<FieldName | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
-  const [sandboxTab, setSandboxTab] = useState<'sql' | 'verifier'>('sql');
-  const [verifierInput, setVerifierInput] = useState<VerifierPresetInput | null>(null);
-  const sandboxRef = useRef<HTMLDivElement | null>(null);
+  const viewerRef = useRef<HTMLDivElement | null>(null);
 
   const selectedRow = useMemo(
     () =>
@@ -64,10 +62,9 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleInspectInSandbox = (params: VerifierPresetInput) => {
-    setVerifierInput(params);
-    setSandboxTab('verifier');
-    sandboxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const handleSelectCaseFromSql = (caseId: string) => {
+    setSelectedCaseId(caseId);
+    viewerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
   return (
@@ -86,11 +83,11 @@ export const App: React.FC = () => {
                 </h1>
                 <span className="hidden sm:inline-block text-slate-300">/</span>
                 <span className="hidden sm:inline-block text-xs font-medium text-slate-600">
-                  Audited DuckDB Findings &amp; Unicode Span Receipt Explorer
+                  Financial Filings to Reliable DuckDB Tables
                 </span>
               </div>
               <p className="text-[11.5px] text-slate-500">
-                3 fictional FY2025 filings × 6 fields = 18 rows · Zero join expansion · NULL-preserving aggregates
+                3 FY2025 filings × 6 financial metrics · Click any SQL figure to read its source passage · NULL-safe aggregates
               </p>
             </div>
           </div>
@@ -178,39 +175,39 @@ export const App: React.FC = () => {
         >
           <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <span>Audited Findings</span>
+              <span>Extracted SQL Rows</span>
               <FileCheck2 className="h-3.5 w-3.5 text-emerald-600" />
             </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-mono text-xl font-bold text-slate-950 tabular-nums">
                 18 rows
               </span>
-              <span className="text-xs font-medium text-emerald-700">0 fan-out</span>
+              <span className="text-xs font-medium text-emerald-700">0 duplicate fan-out</span>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              14 supported · 4 absent preserved as <code className="font-semibold text-slate-700">NULL</code>
+              14 reported · 4 missing kept as <code className="font-semibold text-slate-700">NULL</code>
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <span>SQL-Verified Receipts</span>
+              <span>Verified Source Quotes</span>
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-mono text-xl font-bold text-slate-950 tabular-nums">
                 {dataset.receiptSummary.valid_span_count}/{dataset.receiptSummary.expected_supported}
               </span>
-              <span className="text-xs font-medium text-emerald-700">100.0% recall</span>
+              <span className="text-xs font-medium text-emerald-700">100.0% grounded</span>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              vs <span className="font-semibold text-rose-700">0/18</span> verified spans in regex baseline
+              vs <span className="font-semibold text-rose-700">0/18</span> linked passages in regex baseline
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              <span>Role-Scoped Debt Sum</span>
+              <span>Safe Debt SUM</span>
               <GitFork className="h-3.5 w-3.5 text-indigo-600" />
             </div>
             <div className="mt-1 flex items-baseline gap-2">
@@ -229,8 +226,8 @@ export const App: React.FC = () => {
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
               {unsafeJoin.delta_rows > 0
-                ? `Prevents +${unsafeJoin.delta_rows} duplicate rows (+$${unsafeJoin.delta_debt_usd_m.toFixed(1)}M inflation)`
-                : '0 stale-note spans emitted · bypassed Note 7 & Note 4 traps'}
+                ? `Prevents +${unsafeJoin.delta_rows} duplicate rows (+$${unsafeJoin.delta_debt_usd_m.toFixed(1)}M double-count)`
+                : 'Bypassed stale Note 7 & Note 4 footnotes cleanly'}
             </p>
           </div>
 
@@ -248,7 +245,7 @@ export const App: React.FC = () => {
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              tCO2e (n=1) vs 0-coerced baseline (n=3, -66.7%)
+              tCO2e (n=1) vs 0-filled baseline (n=3, -66.7%)
             </p>
           </div>
         </section>
@@ -270,12 +267,11 @@ export const App: React.FC = () => {
               onStatusFilterChange={setStatusFilter}
             />
           </div>
-          <div className="lg:col-span-5">
+          <div ref={viewerRef} className="lg:col-span-5">
             <FilingViewer
               row={selectedRow}
               source={selectedSource}
               armMode={armMode}
-              onInspectInSandbox={handleInspectInSandbox}
             />
           </div>
         </section>
@@ -288,22 +284,13 @@ export const App: React.FC = () => {
           baselineSummary={dataset.baselineSummary}
         />
 
-        {/* Interactive SQL & Receipt Verifier Sandbox */}
-        <div ref={sandboxRef}>
-          <SqlReceiptSandbox
-            auditedRows={dataset.auditedRows}
-            joinFanout={dataset.joinFanout}
-            aggregates={dataset.aggregates}
-            sources={dataset.sources}
-            goldLabels={dataset.goldLabels}
-            externalVerifierInput={verifierInput}
-            activeTab={sandboxTab}
-            onActiveTabChange={setSandboxTab}
-            onSelectCaseFromSql={(caseId) => {
-              setSelectedCaseId(caseId);
-            }}
-          />
-        </div>
+        {/* Interactive SQL Explorer */}
+        <SqlReceiptSandbox
+          auditedRows={dataset.auditedRows}
+          joinFanout={dataset.joinFanout}
+          aggregates={dataset.aggregates}
+          onSelectCaseFromSql={handleSelectCaseFromSql}
+        />
 
         {/* Honest Provenance Footer */}
         <footer className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-[11.5px] text-slate-500 flex flex-wrap items-center justify-between gap-2">

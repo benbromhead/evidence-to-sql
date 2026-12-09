@@ -5,7 +5,6 @@ import {
   FileText,
   LocateFixed,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import type { AuditedFindingRow, SourceDocument } from '../types';
 import { sha256Digest } from '../lib/sha256';
@@ -15,13 +14,6 @@ interface FilingViewerProps {
   row: AuditedFindingRow;
   source: SourceDocument;
   armMode: ArmViewMode;
-  onInspectInSandbox: (params: {
-    sourceId: SourceDocument['source_id'];
-    charStart: number;
-    charEnd: number;
-    quotedText: string;
-    caseId: string;
-  }) => void;
 }
 
 interface HighlightSpan {
@@ -104,7 +96,6 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
   row,
   source,
   armMode,
-  onInspectInSandbox,
 }) => {
   const [digestStatus, setDigestStatus] = useState<{
     verified: boolean;
@@ -136,7 +127,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
         kind: 'primary',
         start: row.primary_span.char_start,
         end: row.primary_span.char_end,
-        label: `PRIMARY L${row.primary_span.line_start} [${row.primary_span.char_start}:${row.primary_span.char_end}]`,
+        label: `Cited passage (Line ${row.primary_span.line_start})`,
         line: row.primary_span.line_start,
       });
     }
@@ -145,7 +136,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
         kind: 'stale',
         start: row.stale_span.char_start,
         end: row.stale_span.char_end,
-        label: `STALE DUPLICATE L${row.stale_span.line_start} [${row.stale_span.char_start}:${row.stale_span.char_end}]`,
+        label: `Superseded footnote (Line ${row.stale_span.line_start})`,
         line: row.stale_span.line_start,
       });
     }
@@ -159,7 +150,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
         kind: 'baseline_trap',
         start: m.char_start,
         end: m.char_end,
-        label: `REGEX TRAP MATCH L${m.line_start} (unverified)`,
+        label: `Regex mismatch (Line ${m.line_start})`,
         line: m.line_start,
       });
     }
@@ -217,8 +208,6 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
     hasInteractedRef.current = true;
   }, [row.case_id, armMode, highlights]);
 
-  const byteDelta = source.utf8_byte_len - source.char_len;
-
   return (
     <section className="flex flex-col rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
       {/* Filing Metadata Header */}
@@ -232,22 +221,16 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-slate-500">
               <span>{source.path}</span>
               <span>·</span>
-              <span>{source.char_len.toLocaleString()} code pts</span>
-              <span
-                className="text-amber-700 font-medium"
-                title="Multi-byte Unicode chars (—, §, é, ü, €) make UTF-8 byte offsets diverge from code-point offsets"
-              >
-                ({source.utf8_byte_len.toLocaleString()} UTF-8 bytes, +{byteDelta}B)
-              </span>
+              <span>FY{source.fiscal_year} Filing</span>
             </div>
           </div>
 
           <div
             className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-800 shrink-0"
-            title={`SHA-256 verified live via ${digestStatus?.engine ?? 'webcrypto'}: ${source.sha256_digest}`}
+            title={`Source file verified (${digestStatus?.engine ?? 'webcrypto'}): ${source.sha256_digest}`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>SHA-256 {digestStatus?.verified ? 'OK' : '…'}</span>
+            <span>Source {digestStatus?.verified ? 'Verified' : '…'}</span>
           </div>
         </div>
       </div>
@@ -258,24 +241,9 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
           <span className="font-mono text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
             {row.case_id}
           </span>
-          {row.primary_span && (
-            <button
-              type="button"
-              onClick={() =>
-                onInspectInSandbox({
-                  sourceId: row.source_id,
-                  charStart: row.primary_span!.char_start,
-                  charEnd: row.primary_span!.char_end,
-                  quotedText: row.primary_span!.quoted_text,
-                  caseId: row.case_id,
-                })
-              }
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-indigo-700 transition-colors"
-            >
-              <Sparkles className="h-3 w-3" />
-              <span>Test in Verifier</span>
-            </button>
-          )}
+          <span className="text-[11px] text-slate-500">
+            Source Filing Viewer
+          </span>
         </div>
 
         <p className="text-xs text-slate-700 leading-snug">{row.question}</p>
@@ -292,7 +260,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
           >
             <div className="flex items-center justify-between gap-1">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
-                {row.status === 'supported' ? 'Primary Receipt' : 'Verified Abstention'}
+                {row.status === 'supported' ? 'Cited Figure' : 'Kept as NULL'}
               </span>
               {row.primary_span && (
                 <button
@@ -301,10 +269,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
                   className="inline-flex items-center gap-0.5 font-mono text-[10px] font-semibold text-emerald-700 hover:underline"
                 >
                   <LocateFixed className="h-3 w-3" />
-                  <span>
-                    L{row.primary_span.line_start} [{row.primary_span.char_start}:
-                    {row.primary_span.char_end}]
-                  </span>
+                  <span>Line {row.primary_span.line_start}</span>
                 </button>
               )}
             </div>
@@ -314,7 +279,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
               </span>
               <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-700">
                 <CheckCircle2 className="h-3 w-3" />
-                <span>{row.status === 'supported' ? 'SQL verified' : 'Not coerced'}</span>
+                <span>{row.status === 'supported' ? 'Quote verified' : 'Not filled with 0'}</span>
               </span>
             </div>
           </div>
@@ -324,7 +289,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
             <div className="rounded-lg border border-amber-200/90 bg-amber-50/60 p-2.5">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 whitespace-nowrap">
-                  Stale Duplicate
+                  Superseded Footnote
                 </span>
                 <button
                   type="button"
@@ -332,10 +297,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
                   className="inline-flex items-center gap-0.5 font-mono text-[10px] font-semibold text-amber-800 hover:underline whitespace-nowrap"
                 >
                   <LocateFixed className="h-3 w-3 shrink-0" />
-                  <span>
-                    L{row.stale_span.line_start} [{row.stale_span.char_start}:
-                    {row.stale_span.char_end}]
-                  </span>
+                  <span>Line {row.stale_span.line_start}</span>
                 </button>
               </div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
@@ -361,7 +323,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
                     row.has_baseline_drift ? 'text-rose-800' : 'text-slate-500'
                   }`}
                 >
-                  Naive Regex Baseline
+                  Regex Baseline
                 </span>
                 {row.has_baseline_drift && row.baseline.regex_match_preview && (
                   <button
@@ -370,7 +332,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
                     className="inline-flex items-center gap-0.5 font-mono text-[10px] font-semibold text-rose-700 hover:underline"
                   >
                     <LocateFixed className="h-3 w-3" />
-                    <span>L{row.baseline.regex_match_preview.line_start}</span>
+                    <span>Line {row.baseline.regex_match_preview.line_start}</span>
                   </button>
                 )}
               </div>
@@ -388,10 +350,10 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
                   }`}
                 >
                   {row.baseline.status === 'coerced_zero'
-                    ? '0-coercion drift'
+                    ? 'Filled with 0'
                     : row.has_baseline_drift
-                      ? 'Wrong trap match'
-                      : 'No span receipt'}
+                      ? 'Wrong passage'
+                      : 'No source link'}
                 </span>
               </div>
             </div>
@@ -402,7 +364,7 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
           <div className="flex items-start gap-1.5 rounded-md bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600 border border-slate-200/70">
             <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
             <span>
-              <strong className="font-semibold text-slate-800">Audit trap:</strong>{' '}
+              <strong className="font-semibold text-slate-800">Why this matters:</strong>{' '}
               {row.gold.trap_note}
             </span>
           </div>
@@ -414,18 +376,17 @@ export const FilingViewer: React.FC<FilingViewerProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-emerald-200 ring-1 ring-emerald-500" />
-            <span>Primary span</span>
+            <span>Cited passage</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-amber-200 ring-1 ring-amber-500" />
-            <span>Stale duplicate</span>
+            <span>Stale footnote</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-rose-100 border-b-2 border-dashed border-rose-500" />
-            <span>Regex trap</span>
+            <span>Regex mismatch</span>
           </span>
         </div>
-        <span className="font-mono text-[10px] text-slate-400">LF · 1-based lines</span>
       </div>
 
       {/* Scrollable Filing Text */}

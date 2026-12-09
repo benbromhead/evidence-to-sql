@@ -37,9 +37,9 @@ export const OspGen1Explainer: React.FC<OspGen1ExplainerProps> = ({
       tone: 'text-slate-950',
     },
     {
-      label: 'Accuracy & Valid Spans',
+      label: 'Accuracy & Source Quotes',
       value: `${passedCount}/${liveSummary.total_cases} · ${liveSummary.valid_span_count}/${liveSummary.expected_supported}`,
-      sub: `100% SQL-verified · ${liveSummary.correct_abstention_count}/${liveSummary.expected_abstained} NULL abst.`,
+      sub: `100% verified quotes · ${liveSummary.correct_abstention_count}/${liveSummary.expected_abstained} NULL abst.`,
       tone: 'text-emerald-800',
     },
     {
@@ -85,7 +85,7 @@ export const OspGen1Explainer: React.FC<OspGen1ExplainerProps> = ({
             </span>
           </div>
           <p className="text-[11.5px] text-slate-500">
-            Exact character offsets keep every DuckDB number tied to its source quote and absent disclosures as{' '}
+            Turns unstructured filings into reliable DuckDB tables—every figure links back to its source passage, and missing disclosures stay{' '}
             <code className="font-mono font-semibold text-slate-700">NULL</code>.
           </p>
         </div>
@@ -101,7 +101,7 @@ export const OspGen1Explainer: React.FC<OspGen1ExplainerProps> = ({
               <span className="text-xs font-semibold text-slate-900">Input</span>
             </div>
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-600">
-              Normalized UTF-8 filing text (LF line endings, SHA-256 hashed) plus 6 audit questions per company.
+              3 FY2025 annual filings paired with 6 financial and ESG questions per company.
             </p>
             <ArrowRight className="hidden md:block absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 h-4 w-4 rounded-full bg-white text-slate-400 ring-1 ring-slate-200 p-0.5" />
           </div>
@@ -118,8 +118,7 @@ export const OspGen1Explainer: React.FC<OspGen1ExplainerProps> = ({
               </span>
             </div>
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-700">
-              One <code className="font-mono text-[11px] text-emerald-900">/v1/extract_batch</code> call per filing returns exact Unicode{' '}
-              <code className="font-mono text-[11px] text-emerald-900">[start, end)</code> offsets or an explicit abstention when absent.
+              One <code className="font-mono text-[11px] text-emerald-900">/v1/extract_batch</code> call per filing extracts all 6 figures with their exact supporting passages—or abstains when a disclosure is absent.
             </p>
             <ArrowRight className="hidden md:block absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 h-4 w-4 rounded-full bg-white text-slate-400 ring-1 ring-slate-200 p-0.5" />
           </div>
@@ -131,11 +130,11 @@ export const OspGen1Explainer: React.FC<OspGen1ExplainerProps> = ({
                 3
               </span>
               <CheckCircle2 className="h-3.5 w-3.5 text-indigo-700" />
-              <span className="text-xs font-semibold text-slate-900">Verified DuckDB Result</span>
+              <span className="text-xs font-semibold text-slate-900">Reliable DuckDB Tables</span>
             </div>
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-600">
-              Quotes are re-sliced in Python and SQL (<code className="font-mono text-[11px]">substr</code>), keeping absent fields{' '}
-              <code className="font-mono text-[11px]">NULL</code> and preventing join fan-out.
+              Verified quotes load alongside every SQL figure, keeping absent disclosures{' '}
+              <code className="font-mono text-[11px]">NULL</code> so <code className="font-mono text-[11px]">AVG()</code> stays accurate and joins never double-count stale footnotes.
             </p>
           </div>
         </div>

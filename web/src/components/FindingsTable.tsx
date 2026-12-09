@@ -62,14 +62,14 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-slate-900 tracking-tight">
-              Audited SQL Findings Table
+              Extracted SQL Findings Table
             </h2>
             <span className="inline-flex items-center rounded-md bg-slate-200/70 px-1.5 py-0.5 font-mono text-[11px] font-medium text-slate-700">
               {filteredRows.length} / {rows.length} rows
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Click any row to inspect its exact Unicode code-point span in the filing document.
+            Click any row to read its exact source passage in the filing document.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Verified Receipts
+            Verified SQL
           </button>
           <button
             type="button"
@@ -102,7 +102,7 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Naive Regex Baseline
+            Regex Baseline
           </button>
           <button
             type="button"
@@ -163,8 +163,8 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
           <option value="all">All Statuses</option>
           <option value="supported">Supported ({supportedCount})</option>
           <option value="abstained">Abstained / NULL ({abstainedCount})</option>
-          <option value="stale_duplicate">Has Stale Duplicate ({staleCount})</option>
-          <option value="baseline_drift">Baseline Drift Only ({driftCount})</option>
+          <option value="stale_duplicate">Has Stale Footnote ({staleCount})</option>
+          <option value="baseline_drift">Baseline Errors Only ({driftCount})</option>
         </select>
 
         {(companyFilter !== 'all' || fieldFilter !== 'all' || statusFilter !== 'all') && (
@@ -193,14 +193,14 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
               <th className="py-2.5 px-2">Status</th>
               {armMode === 'diff' ? (
                 <>
-                  <th className="py-2.5 px-2 text-right">Receipt (NULL-Safe)</th>
+                  <th className="py-2.5 px-2 text-right">Verified (NULL-Safe)</th>
                   <th className="py-2.5 px-2 text-right">Regex Baseline</th>
                 </>
               ) : (
                 <th className="py-2.5 px-2 text-right">Value</th>
               )}
-              <th className="py-2.5 px-2 text-center">SQL Slice</th>
-              <th className="py-2.5 pl-2 pr-4">Receipt / Note</th>
+              <th className="py-2.5 px-2 text-center">Source Check</th>
+              <th className="py-2.5 pl-2 pr-4">Source Passage</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -311,7 +311,7 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
                     {showingBaseline ? (
                       <span
                         className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-rose-600"
-                        title="Baseline emits no verifiable span receipt"
+                        title="Baseline emits no verified source quote"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         <span>NONE</span>
@@ -319,7 +319,7 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
                     ) : row.sql_slice_verified === true ? (
                       <span className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-emerald-700">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>TRUE</span>
+                        <span>OK</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-0.5 font-mono text-[11px] text-slate-400">
@@ -340,19 +340,18 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
                         </span>
                       ) : (
                         <span className="text-[11px] text-slate-400">
-                          Value ok · 0 receipts
+                          Value ok · no source link
                         </span>
                       )
                     ) : row.stale_span ? (
                       <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-600/25">
                         <span>
-                          L{row.primary_span?.line_start} + stale L{row.stale_span.line_start}
+                          Line {row.primary_span?.line_start} + stale note L{row.stale_span.line_start}
                         </span>
                       </span>
                     ) : row.primary_span ? (
                       <span className="font-mono text-[11px] text-slate-500">
-                        L{row.primary_span.line_start} [{row.primary_span.char_start}:
-                        {row.primary_span.char_end}]
+                        Line {row.primary_span.line_start}
                       </span>
                     ) : (
                       <span className="text-[11px] italic text-slate-400">NULL preserved</span>
