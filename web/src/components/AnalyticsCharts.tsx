@@ -36,7 +36,7 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
   const fanoutData = [
     {
       name: 'Role-Scoped\nPrimary Join',
-      shortName: 'Role-Scoped (18r)',
+      shortName: `Role-Scoped (${safeJoin.total_rows}r)`,
       debt: safeJoin.sum_total_debt_usd_m,
       rows: safeJoin.total_rows,
       color: '#059669',
@@ -45,10 +45,10 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
     },
     {
       name: 'Unsafe Unfiltered\nLEFT JOIN',
-      shortName: 'Unsafe JOIN (20r)',
+      shortName: `Unsafe JOIN (${unsafeJoin.total_rows}r)`,
       debt: unsafeJoin.sum_total_debt_usd_m,
       rows: unsafeJoin.total_rows,
-      color: '#e11d48',
+      color: unsafeJoin.delta_rows > 0 ? '#e11d48' : '#0284c7',
       debtLabel: `$${unsafeJoin.sum_total_debt_usd_m.toFixed(1)}M`,
       rowsLabel: `${unsafeJoin.total_rows} rows`,
     },
@@ -216,12 +216,28 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
         </div>
 
         <div className="mt-2 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
-          <span className="text-slate-600">
-            Unfiltered join adds <strong className="text-rose-700 font-semibold">+2 rows</strong>
-          </span>
-          <span className="font-mono font-semibold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">
-            +$212.5M (+77.1%) inflation
-          </span>
+          {unsafeJoin.delta_rows > 0 ? (
+            <>
+              <span className="text-slate-600">
+                Unfiltered join adds{' '}
+                <strong className="text-rose-700 font-semibold">+{unsafeJoin.delta_rows} rows</strong>
+              </span>
+              <span className="font-mono font-semibold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded">
+                +${unsafeJoin.delta_debt_usd_m.toFixed(1)}M (
+                +{((unsafeJoin.delta_debt_usd_m / safeJoin.sum_total_debt_usd_m) * 100).toFixed(1)}%)
+                inflation
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-slate-600">
+                Live run emitted <strong className="text-emerald-700 font-semibold">primary spans only</strong>
+              </span>
+              <span className="font-mono font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                0 fan-out (switch to Fixture to demo)
+              </span>
+            </>
+          )}
         </div>
       </div>
 

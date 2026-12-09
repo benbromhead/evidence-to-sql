@@ -2,7 +2,22 @@
 
 Turn unstructured filing text into queryable DuckDB tables where every nonempty field joins back to an exact verified quote, reported values sit beside superseded note duplicates without SQL join expansion, and missing disclosures remain `NULL` instead of `0`.
 
-**Live Static Demo:** [https://benbromhead.github.io/evidence-to-sql/](https://benbromhead.github.io/evidence-to-sql/) — runs the offline synthetic fixture replay directly in your browser (no backend or API key required).
+**Live Static Demo:** [https://benbromhead.github.io/evidence-to-sql/](https://benbromhead.github.io/evidence-to-sql/) — browse the archived live `osp-gen1` run (2026-12-09) or switch to the offline synthetic fixture replay directly in your browser (no backend or API key required).
+
+## Live `osp-gen1` Run (2026-12-09)
+
+Measured run of `python -m demo duckdb --mode live` against the Lanius API (`POST /v1/extract_batch`, 3 calls — one per filing × 6 questions = 18 rows; full output in [`examples/live_osp_gen1_output.txt`](examples/live_osp_gen1_output.txt) and JSON in [`examples/live_osp_gen1_report.json`](examples/live_osp_gen1_report.json)):
+
+| Metric | Regex Naive Baseline | Live `osp-gen1` + DuckDB |
+| --- | --- | --- |
+| Overall findings passed | 10/18 | **18/18** |
+| Valid SQL-verified span slices | 0/18 | **14/14** (100%) |
+| Correct value + gold evidence (supported) | 0/14 | **14/14** (100%) |
+| Correct `NULL` abstention (absent fields) | 0/4 | **4/4** (100%) |
+| Scope 3 `AVG` (`tCO2e`) | 13,733.33 (0-coerced) | **41,200.0** (`NULL`-safe) |
+| Total Debt `SUM` (`USD_M`) | $300.0M (hit stale note) | **$275.7M** |
+
+**Measured API telemetry:** `1,797` billed input tokens across `3` calls (`$0.000054` USD total). Warm calls averaged `1.03s` end-to-end (`746ms` provider latency: `771ms` Meridian, `721ms` Solstice); the first call (`aurora_fy2025`) experienced a `58.5s` end-to-end cold start (`2.39s` provider latency, `60.59s` total pipeline wall time).
 
 ## Sample Output (Offline Synthetic Fixture Replay)
 

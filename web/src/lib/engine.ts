@@ -2,11 +2,13 @@ import type {
   AggregateComparisonRow,
   ArmSummary,
   AuditedFindingRow,
+  DataMode,
   EvidenceSpan,
   FieldName,
   FindingRecord,
   GoldLabel,
   JoinFanoutRow,
+  LiveTelemetry,
   QuestionCase,
   SourceDocument,
   SourceId,
@@ -15,6 +17,8 @@ import {
   FIELD_LABELS,
   loadCases,
   loadGoldLabels,
+  loadLiveTelemetry,
+  loadRawLiveRecords,
   loadRawSyntheticRecords,
   loadSources,
 } from '../data/fixtures';
@@ -203,6 +207,8 @@ export function evaluateArm(
 }
 
 export interface AuditDataset {
+  mode: DataMode;
+  liveTelemetry: LiveTelemetry | null;
   sources: Record<SourceId, SourceDocument>;
   cases: QuestionCase[];
   goldLabels: Record<string, GoldLabel>;
@@ -216,11 +222,12 @@ export interface AuditDataset {
   allSpans: EvidenceSpan[];
 }
 
-export function buildAuditDataset(): AuditDataset {
+export function buildAuditDataset(mode: DataMode = 'live'): AuditDataset {
   const sources = loadSources();
   const cases = loadCases();
   const goldLabels = loadGoldLabels();
-  const rawRecords = loadRawSyntheticRecords();
+  const rawRecords = mode === 'live' ? loadRawLiveRecords() : loadRawSyntheticRecords();
+  const liveTelemetry = mode === 'live' ? loadLiveTelemetry() : null;
   const rawById = new Map(rawRecords.map((r) => [r.case_id, r]));
 
   const receiptFindings: FindingRecord[] = cases.map((c, idx) => {
@@ -410,6 +417,8 @@ export function buildAuditDataset(): AuditDataset {
   );
 
   return {
+    mode,
+    liveTelemetry,
     sources,
     cases,
     goldLabels,

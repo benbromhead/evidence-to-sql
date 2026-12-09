@@ -1,3 +1,36 @@
+export type DataMode = 'live' | 'fixture';
+
+export interface LiveBatchTelemetry {
+  source_id: SourceId;
+  request_id: string;
+  model: string;
+  lane: string;
+  network_latency_ms: number;
+  provider_latency_ms: number;
+  input_tokens: number;
+  amount_nano_usd: number;
+  measured_cost_usd: number;
+  price_version: string;
+  billing_status: string;
+}
+
+export interface LiveTelemetry {
+  run_date: string;
+  run_label: string;
+  model: string;
+  total_calls: number;
+  total_input_tokens: number;
+  total_measured_cost_usd: number;
+  receipt_pipeline_ms: number;
+  baseline_local_ms: number;
+  total_provider_latency_ms: number;
+  warm_network_latency_avg_ms: number;
+  warm_provider_latency_avg_ms: number;
+  cold_start_network_ms: number;
+  cold_start_provider_ms: number;
+  batches: LiveBatchTelemetry[];
+}
+
 export type SpanRole = 'primary' | 'stale_duplicate';
 
 export type FindingStatus =

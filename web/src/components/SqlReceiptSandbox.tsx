@@ -545,15 +545,17 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
                             <td className="py-3 px-2 text-right font-bold tabular-nums">
                               ${j.sum_total_debt_usd_m.toFixed(1)}M
                             </td>
-                            <td
-                              className={`py-3 pl-2 pr-3 text-right font-semibold ${
-                                isUnsafe ? 'text-rose-700' : 'text-emerald-700'
-                              }`}
-                            >
-                              {isUnsafe
-                                ? `+${j.delta_rows} rows / +$${j.delta_debt_usd_m.toFixed(1)}M`
-                                : 'Exact (0 drift)'}
-                            </td>
+                              <td
+                                className={`py-3 pl-2 pr-3 text-right font-semibold ${
+                                  isUnsafe && j.delta_rows > 0 ? 'text-rose-700' : 'text-emerald-700'
+                                }`}
+                              >
+                                {isUnsafe && j.delta_rows > 0
+                                  ? `+${j.delta_rows} rows / +$${j.delta_debt_usd_m.toFixed(1)}M`
+                                  : isUnsafe
+                                    ? '0 extra rows (primary spans only)'
+                                    : 'Exact (0 drift)'}
+                              </td>
                           </tr>
                         );
                       })}
@@ -638,6 +640,16 @@ export const SqlReceiptSandbox: React.FC<SqlReceiptSandboxProps> = ({
                             </td>
                           </tr>
                         ))}
+                      {auditedRows.filter((r) => r.stale_span !== null).length === 0 && (
+                        <tr>
+                          <td colSpan={4} className="py-6 px-3 text-center text-slate-500">
+                            No <code className="font-mono">stale_duplicate</code> spans in the live{' '}
+                            <code className="font-mono">osp-gen1</code> run (the model cited primary
+                            FY2025 figures directly). Switch to <strong>Synthetic Fixture</strong>{' '}
+                            above to inspect multi-span stale duplicate side-by-side joins.
+                          </td>
+                        </tr>
+                      )}
                     </tbody>
                   </table>
                 )}

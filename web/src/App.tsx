@@ -1,24 +1,33 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   CheckCircle2,
   Database,
   FileCheck2,
   GitFork,
+  Radio,
   Scale,
   ShieldAlert,
 } from 'lucide-react';
 import { buildAuditDataset } from './lib/engine';
 import { FIXTURE_META } from './data/fixtures';
-import type { FieldName, SourceId } from './types';
+import type { DataMode, FieldName, SourceId } from './types';
 import { FindingsTable, type ArmViewMode, type StatusFilter } from './components/FindingsTable';
 import { FilingViewer } from './components/FilingViewer';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
 import { SqlReceiptSandbox, type VerifierPresetInput } from './components/SqlReceiptSandbox';
 
-export const App: React.FC = () => {
-  const dataset = useMemo(() => buildAuditDataset(), []);
+function formatUsdCost(usd: number): string {
+  return `$${usd.toFixed(6)}`;
+}
 
-  // Default to aurora_fy2025::total_debt so reported debt + stale Note 7 duplicate is immediately showcased
+export const App: React.FC = () => {
+  const [dataMode, setDataMode] = useState<DataMode>('live');
+  const liveDataset = useMemo(() => buildAuditDataset('live'), []);
+  const fixtureDataset = useMemo(() => buildAuditDataset('fixture'), []);
+  const dataset = dataMode === 'live' ? liveDataset : fixtureDataset;
+
+  // Default to aurora_fy2025::total_debt so reported debt + stale Note 7 duplicate / trap is immediately showcased
   const [selectedCaseId, setSelectedCaseId] = useState<string>('aurora_fy2025::total_debt');
   const [armMode, setArmMode] = useState<ArmViewMode>('receipts');
   const [companyFilter, setCompanyFilter] = useState<SourceId | 'all'>('all');
@@ -45,6 +54,15 @@ export const App: React.FC = () => {
   const scope3Agg = dataset.aggregates.find(
     (a) => a.field_name === 'scope3_emissions_tco2e',
   )!;
+  const totalDebtAgg = dataset.aggregates.find((a) => a.field_name === 'total_debt')!;
+  const liveTelemetry = dataset.liveTelemetry;
+
+  const handleDataModeChange = (nextMode: DataMode) => {
+    setDataMode(nextMode);
+    if (nextMode === 'live' && statusFilter === 'stale_duplicate') {
+      setStatusFilter('all');
+    }
+  };
 
   const handleInspectInSandbox = (params: VerifierPresetInput) => {
     setVerifierInput(params);
@@ -77,23 +95,129 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Segmented Toggle: Live osp-gen1 vs Synthetic Fixture */}
             <div
-              className="inline-flex items-center gap-2 rounded-full border border-amber-300/90 bg-amber-50 px-3 py-1 text-[11px] font-bold tracking-wide text-amber-950 shadow-[0_1px_1px_rgba(180,83,9,0.08)]"
-              role="status"
+              className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold"
+              role="tablist"
+              aria-label="Run dataset source"
             >
-              <span className="h-2 w-2 rounded-full bg-amber-500" />
-              <span>SYNTHETIC FIXTURE REPLAY · LIVE NOT RUN</span>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={dataMode === 'live'}
+                onClick={() => handleDataModeChange('live')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                  dataMode === 'live'
+                    ? 'bg-white text-emerald-900 shadow-sm ring-1 ring-emerald-200'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    dataMode === 'live' ? 'bg-emerald-500' : 'bg-slate-400'
+                  }`}
+                />
+                <span>Live osp-gen1 (2026-12-09)</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={dataMode === 'fixture'}
+                onClick={() => handleDataModeChange('fixture')}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                  dataMode === 'fixture'
+                    ? 'bg-white text-amber-900 shadow-sm ring-1 ring-amber-200'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    dataMode === 'fixture' ? 'bg-amber-500' : 'bg-slate-400'
+                  }`}
+                />
+                <span>Synthetic Fixture</span>
+              </button>
             </div>
-            <span className="hidden xl:inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] text-slate-600">
-              {FIXTURE_META.fixture_id} · model: null · cost: N/A
-            </span>
+
+            {dataMode === 'live' && liveTelemetry ? (
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-300/90 bg-emerald-50 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-950 shadow-[0_1px_1px_rgba(5,150,105,0.08)]"
+                role="status"
+              >
+                <Radio className="h-3 w-3 text-emerald-600" />
+                <span>LIVE RUN · {liveTelemetry.model} · {liveTelemetry.run_date}</span>
+              </div>
+            ) : (
+              <div
+                className="inline-flex items-center gap-2 rounded-full border border-amber-300/90 bg-amber-50 px-3 py-1 text-[11px] font-bold tracking-wide text-amber-950 shadow-[0_1px_1px_rgba(180,83,9,0.08)]"
+                role="status"
+              >
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                <span>SYNTHETIC FIXTURE REPLAY · LIVE NOT RUN</span>
+              </div>
+            )}
           </div>
         </div>
       </header>
 
       {/* Main Content Container */}
       <main className="mx-auto max-w-[1400px] px-5 py-4 space-y-4">
+        {/* Live Telemetry Strip (only when Live osp-gen1 mode is active) */}
+        {dataMode === 'live' && liveTelemetry && (
+          <section
+            aria-label="Measured live osp-gen1 telemetry"
+            className="rounded-xl border border-emerald-200/90 bg-emerald-50/50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-xs"
+          >
+            <div className="flex items-center gap-2 text-emerald-950 font-semibold">
+              <Activity className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>Measured Lanius API Run</span>
+              <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-emerald-900">
+                18/18 PASS
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11.5px] text-slate-700">
+              <span>
+                <span className="text-slate-500">model:</span>{' '}
+                <strong className="text-slate-950">{liveTelemetry.model}</strong>
+              </span>
+              <span>
+                <span className="text-slate-500">calls:</span>{' '}
+                <strong className="text-slate-950">{liveTelemetry.total_calls}</strong>
+              </span>
+              <span>
+                <span className="text-slate-500">input_tokens:</span>{' '}
+                <strong className="text-slate-950">
+                  {liveTelemetry.total_input_tokens.toLocaleString()}
+                </strong>
+              </span>
+              <span>
+                <span className="text-slate-500">cost:</span>{' '}
+                <strong className="text-emerald-800">
+                  {formatUsdCost(liveTelemetry.total_measured_cost_usd)}
+                </strong>
+              </span>
+              <span>
+                <span className="text-slate-500">provider_ms (warm avg):</span>{' '}
+                <strong className="text-slate-950">
+                  {Math.round(liveTelemetry.warm_provider_latency_avg_ms)}ms
+                </strong>{' '}
+                <span className="text-slate-500">
+                  (call 1: {(liveTelemetry.cold_start_provider_ms / 1000).toFixed(2)}s)
+                </span>
+              </span>
+              <span>
+                <span className="text-slate-500">e2e (warm avg):</span>{' '}
+                <strong className="text-slate-950">
+                  {(liveTelemetry.warm_network_latency_avg_ms / 1000).toFixed(2)}s
+                </strong>{' '}
+                <span className="text-slate-500">
+                  (total {(liveTelemetry.receipt_pipeline_ms / 1000).toFixed(2)}s w/ cold start)
+                </span>
+              </span>
+            </div>
+          </section>
+        )}
         {/* KPI Summary Strip */}
         <section
           aria-label="Key audit invariants"
@@ -140,12 +264,20 @@ export const App: React.FC = () => {
               <span className="font-mono text-xl font-bold text-slate-950 tabular-nums">
                 ${safeJoin.sum_total_debt_usd_m.toFixed(1)}M
               </span>
-              <span className="text-xs font-medium text-rose-700">
-                vs ${unsafeJoin.sum_total_debt_usd_m.toFixed(1)}M unsafe
-              </span>
+              {unsafeJoin.delta_rows > 0 ? (
+                <span className="text-xs font-medium text-rose-700">
+                  vs ${unsafeJoin.sum_total_debt_usd_m.toFixed(1)}M unsafe
+                </span>
+              ) : (
+                <span className="text-xs font-medium text-rose-700">
+                  vs ${totalDebtAgg.baseline_sum.toFixed(1)}M regex
+                </span>
+              )}
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              Prevents +2 duplicate rows (+$212.5M inflation)
+              {unsafeJoin.delta_rows > 0
+                ? `Prevents +${unsafeJoin.delta_rows} duplicate rows (+$${unsafeJoin.delta_debt_usd_m.toFixed(1)}M inflation)`
+                : '0 stale-note spans emitted · bypassed Note 7 & Note 4 traps'}
             </p>
           </div>
 
@@ -222,21 +354,50 @@ export const App: React.FC = () => {
 
         {/* Honest Provenance Footer */}
         <footer className="rounded-xl border border-slate-200/80 bg-white px-4 py-3 text-[11.5px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
-            <span>
-              <strong className="font-semibold text-slate-700">Offline Synthetic Fixture Replay:</strong>{' '}
-              Bundled from <code className="font-mono text-slate-700">fixtures/manifest.json</code> &amp;{' '}
-              <code className="font-mono text-slate-700">fixtures/synthetic_receipts.json</code> (CC0 1.0).
-              Live model API was <strong>not run</strong>.
-            </span>
-          </div>
-          <div className="font-mono text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>model: null</span>
-            <span>end_to_end_ms: N/A</span>
-            <span>measured_cost: N/A</span>
-            <span>static bundle · 0 CDN</span>
-          </div>
+          {dataMode === 'live' && liveTelemetry ? (
+            <>
+              <div className="flex items-center gap-2">
+                <Radio className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>
+                  <strong className="font-semibold text-slate-700">
+                    Archived Live Run ({liveTelemetry.run_date}):
+                  </strong>{' '}
+                  Bundled from{' '}
+                  <code className="font-mono text-slate-700">examples/live_osp_gen1_report.json</code>{' '}
+                  (Lanius <code className="font-mono text-slate-700">{liveTelemetry.model}</code>,{' '}
+                  {liveTelemetry.total_calls} calls, 18/18 verified against{' '}
+                  <code className="font-mono text-slate-700">{FIXTURE_META.fixture_id}</code>).
+                </span>
+              </div>
+              <div className="font-mono text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>model: {liveTelemetry.model}</span>
+                <span>tokens: {liveTelemetry.total_input_tokens}</span>
+                <span>cost: {formatUsdCost(liveTelemetry.total_measured_cost_usd)}</span>
+                <span>warm e2e: {(liveTelemetry.warm_network_latency_avg_ms / 1000).toFixed(2)}s</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-amber-600 shrink-0" />
+                <span>
+                  <strong className="font-semibold text-slate-700">
+                    Offline Synthetic Fixture Replay:
+                  </strong>{' '}
+                  Bundled from <code className="font-mono text-slate-700">fixtures/manifest.json</code>{' '}
+                  &amp;{' '}
+                  <code className="font-mono text-slate-700">fixtures/synthetic_receipts.json</code>{' '}
+                  (CC0 1.0). Live model API was <strong>not run</strong>.
+                </span>
+              </div>
+              <div className="font-mono text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>model: null</span>
+                <span>end_to_end_ms: N/A</span>
+                <span>measured_cost: N/A</span>
+                <span>static bundle · 0 CDN</span>
+              </div>
+            </>
+          )}
         </footer>
       </main>
     </div>

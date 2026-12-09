@@ -41,6 +41,9 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
   onStatusFilterChange,
 }) => {
   const driftCount = rows.filter((r) => r.has_baseline_drift).length;
+  const supportedCount = rows.filter((r) => r.status === 'supported').length;
+  const abstainedCount = rows.filter((r) => r.status === 'abstained').length;
+  const staleCount = rows.filter((r) => r.stale_span !== null).length;
 
   const filteredRows = rows.filter((r) => {
     if (companyFilter !== 'all' && r.source_id !== companyFilter) return false;
@@ -158,9 +161,9 @@ export const FindingsTable: React.FC<FindingsTableProps> = ({
           className="rounded-md border border-slate-200 bg-slate-50/70 px-2 py-1 text-xs font-medium text-slate-700 focus:border-slate-400 focus:outline-none"
         >
           <option value="all">All Statuses</option>
-          <option value="supported">Supported (14)</option>
-          <option value="abstained">Abstained / NULL (4)</option>
-          <option value="stale_duplicate">Has Stale Duplicate (2)</option>
+          <option value="supported">Supported ({supportedCount})</option>
+          <option value="abstained">Abstained / NULL ({abstainedCount})</option>
+          <option value="stale_duplicate">Has Stale Duplicate ({staleCount})</option>
           <option value="baseline_drift">Baseline Drift Only ({driftCount})</option>
         </select>
 

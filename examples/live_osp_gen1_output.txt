@@ -1,0 +1,61 @@
+========================================================================================
+evidence-to-sql | duckdb | LIVE LANIUS API RUN (model=osp-gen1, calls=3)
+Fixture: annual-filings-v1 (3 fictional FY2025 filings x 6 fields = 18 rows)
+========================================================================================
+
+1. SAVED DUCKDB QUERY (`demo/queries/audited_findings.sql`) — 18 ROWS, ZERO FAN-OUT
+----------------------------------------------------------------------------------------
+ #  Source          Field                        Status     Value           SQL OK Evidence Path
+----------------------------------------------------------------------------------------
+ 1  aurora_fy2025   total_revenue                supported  $482.6 million  TRUE   fixtures/filings/filing_aurora_2025.txt:L11-L11 [1097:1111]
+ 2  aurora_fy2025   total_debt                   supported  $118.5 million  TRUE   fixtures/filings/filing_aurora_2025.txt:L12-L12 [1171:1185]
+ 3  aurora_fy2025   active_credit_facility_limit supported  $75.0 million   TRUE   fixtures/filings/filing_aurora_2025.txt:L16-L16 [1434:1447]
+ 4  aurora_fy2025   cash_and_equivalents         supported  $61.4 million   TRUE   fixtures/filings/filing_aurora_2025.txt:L13-L13 [1244:1257]
+ 5  aurora_fy2025   convertible_notes_principal  abstained  NULL            NULL   NULL (abstained)
+ 6  aurora_fy2025   scope3_emissions_tco2e       supported  41,200 tCO2e    TRUE   fixtures/filings/filing_aurora_2025.txt:L23-L23 [2052:2064]
+ 7  meridian_fy2025 total_revenue                supported  $319.2 million  TRUE   fixtures/filings/filing_meridian_2025.txt:L10-L10 [801:815]
+ 8  meridian_fy2025 total_debt                   supported  $94.0 million   TRUE   fixtures/filings/filing_meridian_2025.txt:L11-L11 [875:888]
+ 9  meridian_fy2025 active_credit_facility_limit abstained  NULL            NULL   NULL (abstained)
+10  meridian_fy2025 cash_and_equivalents         supported  $44.8 million   TRUE   fixtures/filings/filing_meridian_2025.txt:L12-L12 [947:960]
+11  meridian_fy2025 convertible_notes_principal  supported  $50.0 million   TRUE   fixtures/filings/filing_meridian_2025.txt:L13-L13 [1041:1054]
+12  meridian_fy2025 scope3_emissions_tco2e       abstained  NULL            NULL   NULL (abstained)
+13  solstice_fy2025 total_revenue                supported  $205.7 million  TRUE   fixtures/filings/filing_solstice_2025.txt:L10-L10 [764:778]
+14  solstice_fy2025 total_debt                   supported  $63.2 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L11-L11 [838:851]
+15  solstice_fy2025 active_credit_facility_limit supported  $35.0 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L16-L16 [1180:1193]
+16  solstice_fy2025 cash_and_equivalents         supported  $88.9 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L12-L12 [910:923]
+17  solstice_fy2025 convertible_notes_principal  supported  $30.0 million   TRUE   fixtures/filings/filing_solstice_2025.txt:L13-L13 [1004:1017]
+18  solstice_fy2025 scope3_emissions_tco2e       abstained  NULL            NULL   NULL (abstained)
+
+2. REPORTED DEBT BESIDE STALE DUPLICATE NOTE (SAME SINGLE SELECT, NO ROW EXPANSION)
+----------------------------------------------------------------------------------------
+
+3. SQL JOIN CARDINALITY CHECK (`demo/queries/join_fanout_demo.sql`)
+----------------------------------------------------------------------------------------
+  unsafe_unfiltered_left_join    -> rows=18  SUM(total_debt)=$275.7M
+  role_scoped_primary_join       -> rows=18  SUM(total_debt)=$275.7M
+
+4. BASELINE COMPARISON: REGEX + VALUE-ONLY vs NORMALIZED RECEIPT STREAM
+----------------------------------------------------------------------------------------
+Metric                                   Regex Naive Baseline  Receipt Stream (DuckDB)
+----------------------------------------------------------------------------------------
+Valid verified span slices                               0/18                    14/14
+Correct value on supported (n=14)                       10/14                    14/14
+Right evidence (value + gold span)                       0/14                    14/14
+Correct abstention (NULL, n=4)                            0/4                      4/4
+Evidence recall (supported)                              0.0%                   100.0%
+Errors / invalid spans                                      0                        0
+
+5. DOWNSTREAM SQL AGGREGATE IMPACT (NULL PRESERVATION vs 0-COERCION & TRAPS)
+----------------------------------------------------------------------------------------
+Field                         Unit   Receipt N/SUM/AVG              Baseline N/SUM/AVG
+----------------------------------------------------------------------------------------
+active_credit_facility_limit  USD_M  n=2 sum=110.0 avg=55.0         n=3 sum=83.0 avg=27.67
+cash_and_equivalents          USD_M  n=3 sum=195.1 avg=65.03        n=3 sum=195.1 avg=65.03
+convertible_notes_principal   USD_M  n=2 sum=80.0 avg=40.0          n=3 sum=80.0 avg=26.67
+scope3_emissions_tco2e        tCO2e  n=1 sum=41200.0 avg=41200.0    n=3 sum=41200.0 avg=13733.33
+total_debt                    USD_M  n=3 sum=275.7 avg=91.9         n=3 sum=300.0 avg=100.0
+total_revenue                 USD_M  n=3 sum=1007.5 avg=335.83      n=3 sum=1007.5 avg=335.83
+
+7. MEASURED LIVE LANIUS API TELEMETRY
+----------------------------------------------------------------------------------------
+  Model=osp-gen1 | Calls=3 | Billed input tokens=1797 | Measured cost=$5.391e-05

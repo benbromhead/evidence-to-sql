@@ -1,6 +1,7 @@
 import manifestJson from '../../../fixtures/manifest.json';
 import syntheticReceiptsJson from '../../../fixtures/synthetic_receipts.json';
 import goldLabelsJson from '../../../fixtures/gold_labels.json';
+import liveReportJson from '../../../examples/live_osp_gen1_report.json';
 import auroraRaw from '../../../fixtures/filings/filing_aurora_2025.txt?raw';
 import meridianRaw from '../../../fixtures/filings/filing_meridian_2025.txt?raw';
 import solsticeRaw from '../../../fixtures/filings/filing_solstice_2025.txt?raw';
@@ -10,6 +11,8 @@ import joinFanoutSql from '../../../demo/queries/join_fanout_demo.sql?raw';
 import type {
   FieldName,
   GoldLabel,
+  LiveBatchTelemetry,
+  LiveTelemetry,
   QuestionCase,
   SourceDocument,
   SourceId,
@@ -143,4 +146,94 @@ export function loadGoldLabels(): Record<string, GoldLabel> {
 
 export function loadRawSyntheticRecords(): RawSyntheticRecord[] {
   return syntheticReceiptsJson.records as RawSyntheticRecord[];
+}
+
+function parseSpanOffsets(evidencePath: string | null): [number, number] | null {
+  if (!evidencePath) return null;
+  const match = /\[(\d+):(\d+)\]/.exec(evidencePath);
+  if (!match) return null;
+  return [Number.parseInt(match[1], 10), Number.parseInt(match[2], 10)];
+}
+
+export function loadRawLiveRecords(): RawSyntheticRecord[] {
+  return liveReportJson.audited_rows.map((row) => {
+    const spans: RawSyntheticRecord['spans'] = [];
+    const primaryRange = parseSpanOffsets(row.evidence_path);
+    if (primaryRange && row.exact_quote !== null) {
+      spans.push({
+        span_id: `live_${row.case_id}::primary`,
+        span_role: 'primary',
+        source_id: row.source_id as SourceId,
+        submitted_text_digest: row.source_digest,
+        char_start: primaryRange[0],
+        char_end: primaryRange[1],
+        quoted_text: row.exact_quote,
+      });
+    }
+    const staleRange = parseSpanOffsets(row.stale_duplicate_path);
+    if (staleRange && row.stale_duplicate_quote !== null) {
+      spans.push({
+        span_id: `live_${row.case_id}::stale`,
+        span_role: 'stale_duplicate',
+        source_id: row.source_id as SourceId,
+        submitted_text_digest: row.source_digest,
+        char_start: staleRange[0],
+        char_end: staleRange[1],
+        quoted_text: row.stale_duplicate_quote,
+      });
+    }
+    return {
+      case_id: row.case_id,
+      source_id: row.source_id as SourceId,
+      field_name: row.field_name as FieldName,
+      status: row.status as 'supported' | 'abstained',
+      value_num: row.value_num,
+      value_text: row.value_text,
+      value_unit: row.value_unit as 'USD_M' | 'tCO2e',
+      spans,
+    };
+  });
+}
+
+export function loadLiveTelemetry(): LiveTelemetry {
+  const batches: LiveBatchTelemetry[] = liveReportJson.live_billing.batches.map((b) => ({
+    source_id: b.source_id as SourceId,
+    request_id: b.request_id,
+    model: b.model,
+    lane: b.lane,
+    network_latency_ms: b.network_latency_ms,
+    provider_latency_ms: b.provider_latency_ms,
+    input_tokens: b.input_tokens,
+    amount_nano_usd: b.amount_nano_usd,
+    measured_cost_usd: b.measured_cost_usd,
+    price_version: b.price_version,
+    billing_status: b.billing_status,
+  }));
+  const warmBatches = batches.slice(1);
+  const warmNetAvg =
+    warmBatches.length > 0
+      ? warmBatches.reduce((sum, b) => sum + b.network_latency_ms, 0) / warmBatches.length
+      : batches[0]?.network_latency_ms ?? 0;
+  const warmProvAvg =
+    warmBatches.length > 0
+      ? warmBatches.reduce((sum, b) => sum + b.provider_latency_ms, 0) / warmBatches.length
+      : batches[0]?.provider_latency_ms ?? 0;
+  const totalProviderMs = batches.reduce((sum, b) => sum + b.provider_latency_ms, 0);
+
+  return {
+    run_date: '2026-12-09',
+    run_label: liveReportJson.run_label,
+    model: liveReportJson.live_billing.model,
+    total_calls: liveReportJson.live_billing.total_calls,
+    total_input_tokens: liveReportJson.live_billing.total_input_tokens,
+    total_measured_cost_usd: liveReportJson.live_billing.total_measured_cost_usd,
+    receipt_pipeline_ms: liveReportJson.timings.receipt_pipeline_ms,
+    baseline_local_ms: liveReportJson.timings.baseline_local_ms,
+    total_provider_latency_ms: Math.round(totalProviderMs * 10) / 10,
+    warm_network_latency_avg_ms: Math.round(warmNetAvg * 10) / 10,
+    warm_provider_latency_avg_ms: Math.round(warmProvAvg * 10) / 10,
+    cold_start_network_ms: batches[0]?.network_latency_ms ?? 0,
+    cold_start_provider_ms: batches[0]?.provider_latency_ms ?? 0,
+    batches,
+  };
 }
